@@ -1,5 +1,10 @@
 import * as typeorm from 'typeorm';
 import { User } from "../users/user.entity";
+import { ProjectMember } from './project-member.entity';
+import { OneToMany } from 'typeorm';
+import { Issue } from '../issues/issue.entity';
+import { Label } from '../labels/label.entity';
+import { Relation } from 'typeorm/browser/common/RelationType.js';
 
 @typeorm.Entity('projects')
 export class Project {
@@ -31,4 +36,13 @@ export class Project {
 
   @typeorm.UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   updatedAt: Date;
+
+  @OneToMany(() => ProjectMember, (member) => member.project)
+  members: Relation<ProjectMember>[];
+
+  @OneToMany(() => Issue, (issue) => issue.project)
+  issues: Relation<Issue>[];
+
+  @OneToMany(() => Label, (label) => label.project)
+  labels: Relation<Label>[];
 }

@@ -9,6 +9,9 @@ import { IssuesModule } from './modules/issues/issues.module';
 import { CommentsModule } from './modules/comments/comments.module';
 import { LabelsModule } from './modules/labels/labels.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
+import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 
 @Module({
   imports: [
@@ -36,6 +39,10 @@ import { AuthModule } from './modules/auth/auth.module';
     CommentsModule,
     LabelsModule,
     AuthModule,
+  ],
+  providers: [
+    { provide: APP_FILTER, useClass: AllExceptionsFilter },
+    {provide: APP_INTERCEPTOR, useClass: LoggingInterceptor},
   ],
 })
 export class AppModule {}

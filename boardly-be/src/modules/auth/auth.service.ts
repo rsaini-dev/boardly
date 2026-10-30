@@ -54,6 +54,15 @@ export class AuthService {
     return this.buildAuthResponse(user);
   }
 
+  async me(userId: string) {
+    const user = await this.usersService.findById(userId);
+    if (!user) {
+      // Token was valid, but the account no longer exists
+      throw new UnauthorizedException('User no longer exists');
+    }
+    return { id: user.id, email: user.email, name: user.name };
+  }
+
   private async buildAuthResponse(user: User) {
     const payload = { sub: user.id, email: user.email };
     const accessToken = await this.jwtService.signAsync(payload);

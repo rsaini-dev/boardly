@@ -3,7 +3,7 @@ import * as bcrypt from 'bcrypt';
 import dataSource from './data-source';
 import { User } from '../modules/users/user.entity';
 import { Project } from '../modules/projects/project.entity';
-import { ProjectMember } from '../modules/projects/project-member.entity';
+import { ProjectMember } from '../modules/projects/project-members/project-member.entity';
 import { ProjectRole } from '../modules/projects/project-role.enum';
 import { Issue } from '../modules/issues/issue.entity';
 import { IssuePriority, IssueStatus, IssueType } from '../modules/issues/issues.enum';

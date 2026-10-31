@@ -1,6 +1,6 @@
 import * as typeorm from 'typeorm';
 import { User } from "../users/user.entity";
-import { ProjectMember } from './project-member.entity';
+import { ProjectMember } from './project-members/project-member.entity';
 import { OneToMany } from 'typeorm';
 import { Issue } from '../issues/issue.entity';
 import { Label } from '../labels/label.entity';

@@ -1,7 +1,7 @@
 import * as typeorm from 'typeorm';
-import { User } from '../users/user.entity';
-import { Project } from './project.entity';
-import { ProjectRole } from './project-role.enum';
+import { User } from '../../users/user.entity';
+import { Project } from '../project.entity';
+import { ProjectRole } from '../project-role.enum';
 
 @typeorm.Entity('project_members')
 export class ProjectMember {

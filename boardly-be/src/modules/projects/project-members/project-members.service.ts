@@ -22,7 +22,10 @@ export class ProjectMembersService {
   ) {}
 
   /** Used by ProjectAccessGuard. 404 (not 403) so outsiders can't tell a project exists. */
-  async getMembershipOrFail(projectId: string, userId: string): Promise<ProjectMember> {
+  async getMembershipOrFail(
+    projectId: string,
+    userId: string,
+  ): Promise<ProjectMember> {
     const membership = await this.membersRepo.findOne({
       where: { projectId, userId },
       relations: { project: true },
@@ -66,12 +69,23 @@ export class ProjectMembersService {
       this.membersRepo.create({ projectId, userId: user.id, role: dto.role }),
     );
 
-    return { userId: user.id, name: user.name, email: user.email, role: dto.role };
+    return {
+      userId: user.id,
+      name: user.name,
+      email: user.email,
+      role: dto.role,
+    };
   }
 
-  async updateRole(actor: ProjectMember, targetUserId: string, dto: UpdateMemberRoleDto) {
+  async updateRole(
+    actor: ProjectMember,
+    targetUserId: string,
+    dto: UpdateMemberRoleDto,
+  ) {
     if (actor.project.ownerId === targetUserId) {
-      throw new BadRequestException("The project owner's role can't be changed");
+      throw new BadRequestException(
+        "The project owner's role can't be changed",
+      );
     }
 
     const target = await this.membersRepo.findOne({
@@ -105,5 +119,36 @@ export class ProjectMembersService {
     if (!result.affected) {
       throw new NotFoundException('Member not found');
     }
+  }
+
+  async summary(projectId: string) {
+    const rows = await this.membersRepo
+      .createQueryBuilder('pm')
+      .select('pm.role', 'role')
+      .addSelect('COUNT(*)', 'count')
+      .where('pm.projectId = :projectId', { projectId })
+      .groupBy('pm.role')
+      .getRawMany<{ role: ProjectRole; count: string }>();
+
+    // Start every role at 0, because GROUP BY only returns roles that have rows
+    const counts: Record<ProjectRole, number> = {
+      [ProjectRole.ADMIN]: 0,
+      [ProjectRole.MEMBER]: 0,
+      [ProjectRole.VIEWER]: 0,
+    };
+
+    let total = 0;
+    for (const row of rows) {
+      const count = Number(row.count); // Postgres returns COUNT as a string
+      counts[row.role] = count;
+      total += count;
+    }
+
+    return {
+      total,
+      admin: counts[ProjectRole.ADMIN],
+      member: counts[ProjectRole.MEMBER],
+      viewer: counts[ProjectRole.VIEWER],
+    };
   }
 }

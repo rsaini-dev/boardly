@@ -11,14 +11,15 @@ A project management and issue tracking app (Kanban board, backlog, comments, ac
 
 ## Features
 
-- [ ] Register and login with JWT
-- [ ] Projects with role-based members (Admin, Member, Viewer)
-- [ ] Issues with keys like `BRD-12`, status, priority and assignee
-- [ ] Kanban board with drag and drop
+- [x] Register and login with bcrypt and JWT access tokens
+- [x] Global auth guard with `@Public()` opt-out
+- [x] Projects with role-based members (admin, member, viewer)
+- [x] Project-level access control (guard plus `@Roles()`)
+- [x] Consistent error format via a global exception filter
+- [ ] Issues with keys like `BRD-12`
 - [ ] Comments, labels and activity log
 - [ ] Search, filters and pagination
-
-Tick these off as you finish them.
+- [ ] Kanban board (Angular)
 
 ## Getting started
 

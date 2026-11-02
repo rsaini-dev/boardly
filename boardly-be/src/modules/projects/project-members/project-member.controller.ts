@@ -9,50 +9,50 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
-import { CurrentUser } from '../../../common/decorators/current-user.decorator';
-import { ProjectMembersService } from './project-members.service';
+import { ProjectAccessGuard } from '../access/project-access.guard';
+import { ProjectMembership } from '../access/project-membership.decorator';
+import { Roles } from '../access/roles.decorator';
+import { ProjectMember } from './project-member.entity';
+import { ProjectRole } from '../project-role.enum';
+import { ProjectMembersService } from '../project-members/project-members.service';
 import { AddMemberDto } from '../project-dto/add-member.dto';
 import { UpdateMemberRoleDto } from '../project-dto/update-member.dto';
 
 @Controller('projects/:projectId/members')
+@UseGuards(ProjectAccessGuard)
 export class ProjectMembersController {
   constructor(private readonly membersService: ProjectMembersService) {}
 
   @Get()
-  list(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
-    @CurrentUser('id') userId: string,
-  ) {
-    return this.membersService.list(projectId, userId);
+  list(@ProjectMembership() membership: ProjectMember) {
+    return this.membersService.list(membership.projectId);
   }
 
   @Post()
-  add(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
-    @CurrentUser('id') userId: string,
-    @Body() dto: AddMemberDto,
-  ) {
-    return this.membersService.add(projectId, userId, dto);
+  @Roles(ProjectRole.ADMIN)
+  add(@ProjectMembership() membership: ProjectMember, @Body() dto: AddMemberDto) {
+    return this.membersService.add(membership.projectId, dto);
   }
 
   @Patch(':userId')
+  @Roles(ProjectRole.ADMIN)
   updateRole(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @ProjectMembership() actor: ProjectMember,
     @Param('userId', ParseUUIDPipe) targetUserId: string,
-    @CurrentUser('id') actorId: string,
     @Body() dto: UpdateMemberRoleDto,
   ) {
-    return this.membersService.updateRole(projectId, actorId, targetUserId, dto);
+    return this.membersService.updateRole(actor, targetUserId, dto);
   }
 
   @Delete(':userId')
   @HttpCode(HttpStatus.NO_CONTENT)
+  // No @Roles here: any member may remove themselves. The service decides the rest.
   remove(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @ProjectMembership() actor: ProjectMember,
     @Param('userId', ParseUUIDPipe) targetUserId: string,
-    @CurrentUser('id') actorId: string,
   ) {
-    return this.membersService.remove(projectId, actorId, targetUserId);
+    return this.membersService.remove(actor, targetUserId);
   }
 }

@@ -1,14 +1,9 @@
-import {
-  ConflictException,
-  ForbiddenException,
-  Injectable,
-} from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { Project } from './project.entity';
 import { ProjectMember } from './project-members/project-member.entity';
 import { ProjectRole } from './project-role.enum';
-import { ProjectMembersService } from './project-members/project-members.service';
 import { CreateProjectDto } from './project-dto/create-project.dto';
 import { UpdateProjectDto } from './project-dto/update-project.dto';
 
@@ -19,7 +14,6 @@ export class ProjectsService {
     private readonly projectsRepo: Repository<Project>,
     @InjectRepository(ProjectMember)
     private readonly membersRepo: Repository<ProjectMember>,
-    private readonly membersService: ProjectMembersService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -29,7 +23,6 @@ export class ProjectsService {
       throw new ConflictException(`Project key ${dto.key} is already in use`);
     }
 
-    // Both inserts succeed together or not at all
     return this.dataSource.transaction(async (em) => {
       const project = await em.save(
         Project,
@@ -63,30 +56,21 @@ export class ProjectsService {
     return memberships.map((m) => ({ ...m.project, role: m.role }));
   }
 
-  async findOne(projectId: string, userId: string) {
-    const membership = await this.membersService.getMembershipOrFail(projectId, userId);
+  findOne(membership: ProjectMember) {
     return { ...membership.project, role: membership.role };
   }
 
-  async update(projectId: string, userId: string, dto: UpdateProjectDto) {
-    const membership = await this.membersService.requireRole(projectId, userId, [
-      ProjectRole.ADMIN,
-    ]);
-
+  async update(membership: ProjectMember, dto: UpdateProjectDto) {
     Object.assign(membership.project, dto);
     const saved = await this.projectsRepo.save(membership.project);
-
     return { ...saved, role: membership.role };
   }
 
-  async remove(projectId: string, userId: string): Promise<void> {
-    const membership = await this.membersService.getMembershipOrFail(projectId, userId);
-
+  async remove(membership: ProjectMember, userId: string): Promise<void> {
+    // Ownership is a fact about the project, not a role, so @Roles() can't express it
     if (membership.project.ownerId !== userId) {
       throw new ForbiddenException('Only the project owner can delete a project');
     }
-
-    // Members, issues, labels and comments are removed by the ON DELETE CASCADE rules
-    await this.projectsRepo.delete(projectId);
+    await this.projectsRepo.delete(membership.projectId);
   }
 }

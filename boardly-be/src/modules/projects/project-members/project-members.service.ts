@@ -7,10 +7,10 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { UsersService } from "../../users/users.service"
-import { ProjectMember } from '../project-members/project-member.entity';
+import { UsersService } from '../../users/users.service';
+import { ProjectMember } from './project-member.entity';
 import { ProjectRole } from '../project-role.enum';
-import { AddMemberDto } from "../project-dto/add-member.dto"
+import { AddMemberDto } from '../project-dto/add-member.dto';
 import { UpdateMemberRoleDto } from '../project-dto/update-member.dto';
 
 @Injectable()
@@ -21,41 +21,25 @@ export class ProjectMembersService {
     private readonly usersService: UsersService,
   ) {}
 
-  /** Returns the caller's membership (with the project loaded), or 404 if they're not a member. */
+  /** Used by ProjectAccessGuard. 404 (not 403) so outsiders can't tell a project exists. */
   async getMembershipOrFail(projectId: string, userId: string): Promise<ProjectMember> {
     const membership = await this.membersRepo.findOne({
       where: { projectId, userId },
       relations: { project: true },
     });
     if (!membership) {
-      // 404, not 403: don't reveal that a project the caller can't see exists
       throw new NotFoundException('Project not found');
     }
     return membership;
   }
 
-  async requireRole(
-    projectId: string,
-    userId: string,
-    allowed: ProjectRole[],
-  ): Promise<ProjectMember> {
-    const membership = await this.getMembershipOrFail(projectId, userId);
-    if (!allowed.includes(membership.role)) {
-      throw new ForbiddenException('You do not have permission to do this');
-    }
-    return membership;
-  }
-
-  async list(projectId: string, userId: string) {
-    await this.getMembershipOrFail(projectId, userId);
-
+  async list(projectId: string) {
     const members = await this.membersRepo.find({
       where: { projectId },
       relations: { user: true },
       order: { joinedAt: 'ASC' },
     });
 
-    // Map explicitly so password hashes can never leak
     return members.map((m) => ({
       userId: m.userId,
       name: m.user.name,
@@ -65,9 +49,7 @@ export class ProjectMembersService {
     }));
   }
 
-  async add(projectId: string, actorId: string, dto: AddMemberDto) {
-    await this.requireRole(projectId, actorId, [ProjectRole.ADMIN]);
-
+  async add(projectId: string, dto: AddMemberDto) {
     const user = await this.usersService.findByEmail(dto.email);
     if (!user) {
       throw new NotFoundException('No user with that email');
@@ -87,20 +69,13 @@ export class ProjectMembersService {
     return { userId: user.id, name: user.name, email: user.email, role: dto.role };
   }
 
-  async updateRole(
-    projectId: string,
-    actorId: string,
-    targetUserId: string,
-    dto: UpdateMemberRoleDto,
-  ) {
-    const actor = await this.requireRole(projectId, actorId, [ProjectRole.ADMIN]);
-
+  async updateRole(actor: ProjectMember, targetUserId: string, dto: UpdateMemberRoleDto) {
     if (actor.project.ownerId === targetUserId) {
       throw new BadRequestException("The project owner's role can't be changed");
     }
 
     const target = await this.membersRepo.findOne({
-      where: { projectId, userId: targetUserId },
+      where: { projectId: actor.projectId, userId: targetUserId },
     });
     if (!target) {
       throw new NotFoundException('Member not found');
@@ -112,10 +87,10 @@ export class ProjectMembersService {
     return { userId: targetUserId, role: target.role };
   }
 
-  async remove(projectId: string, actorId: string, targetUserId: string): Promise<void> {
-    const actor = await this.getMembershipOrFail(projectId, actorId);
+  async remove(actor: ProjectMember, targetUserId: string): Promise<void> {
+    const isSelf = actor.userId === targetUserId;
 
-    const isSelf = actorId === targetUserId;
+    // Rule depends on the target, so it stays here instead of in @Roles()
     if (!isSelf && actor.role !== ProjectRole.ADMIN) {
       throw new ForbiddenException('You do not have permission to do this');
     }
@@ -123,7 +98,10 @@ export class ProjectMembersService {
       throw new BadRequestException('The project owner cannot be removed');
     }
 
-    const result = await this.membersRepo.delete({ projectId, userId: targetUserId });
+    const result = await this.membersRepo.delete({
+      projectId: actor.projectId,
+      userId: targetUserId,
+    });
     if (!result.affected) {
       throw new NotFoundException('Member not found');
     }

@@ -5,12 +5,16 @@ import {
   Get,
   HttpCode,
   HttpStatus,
-  Param,
-  ParseUUIDPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { ProjectAccessGuard } from './access/project-access.guard';
+import { ProjectMembership } from './access/project-membership.decorator';
+import { Roles } from './access/roles.decorator';
+import { ProjectMember } from './project-members/project-member.entity';
+import { ProjectRole } from './project-role.enum';
 import { ProjectsService } from './projects.service';
 import { CreateProjectDto } from './project-dto/create-project.dto';
 import { UpdateProjectDto } from './project-dto/update-project.dto';
@@ -30,28 +34,25 @@ export class ProjectsController {
   }
 
   @Get(':projectId')
-  findOne(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
-    @CurrentUser('id') userId: string,
-  ) {
-    return this.projectsService.findOne(projectId, userId);
+  @UseGuards(ProjectAccessGuard)
+  findOne(@ProjectMembership() membership: ProjectMember) {
+    return this.projectsService.findOne(membership);
   }
 
   @Patch(':projectId')
-  update(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
-    @CurrentUser('id') userId: string,
-    @Body() dto: UpdateProjectDto,
-  ) {
-    return this.projectsService.update(projectId, userId, dto);
+  @UseGuards(ProjectAccessGuard)
+  @Roles(ProjectRole.ADMIN)
+  update(@ProjectMembership() membership: ProjectMember, @Body() dto: UpdateProjectDto) {
+    return this.projectsService.update(membership, dto);
   }
 
   @Delete(':projectId')
+  @UseGuards(ProjectAccessGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @ProjectMembership() membership: ProjectMember,
     @CurrentUser('id') userId: string,
   ) {
-    return this.projectsService.remove(projectId, userId);
+    return this.projectsService.remove(membership, userId);
   }
 }

@@ -55,4 +55,11 @@ export class ProjectMembersController {
   ) {
     return this.membersService.remove(actor, targetUserId);
   }
+
+
+  // to get the project status 
+  @Get('summary')
+  summary(@ProjectMembership() membership: ProjectMember){
+    return this.membersService.summary(membership.projectId)
+  }
 }

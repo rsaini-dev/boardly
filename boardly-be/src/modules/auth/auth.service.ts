@@ -1,10 +1,11 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service';
 import { User } from '../users/user.entity';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { UpdatePasswordDto } from './dto/update-password.dto';
 
 const SALT_ROUNDS = 10;
 // Used to burn the same CPU time when the email doesn't exist (see notes below)
@@ -44,7 +45,10 @@ export class AuthService {
   async login(dto: LoginDto) {
     const user = await this.usersService.findByEmail(dto.email);
 
-    const isValid = await bcrypt.compare(dto.password, user?.passwordHash ?? DUMMY_HASH);
+    const isValid = await bcrypt.compare(
+      dto.password,
+      user?.passwordHash ?? DUMMY_HASH,
+    );
 
     if (!user || !isValid) {
       // Same message for "no such user" and "wrong password"
@@ -52,6 +56,39 @@ export class AuthService {
     }
 
     return this.buildAuthResponse(user);
+  }
+
+  async updatePassword(userId: string, dto: UpdatePasswordDto) {
+    const user = await this.usersService.findById(userId);
+
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+
+    const currentPasswordMatches = await bcrypt.compare(
+      dto.currentPassword,
+      user.passwordHash,
+    );
+
+    if (!currentPasswordMatches) {
+      throw new BadRequestException('Current password is incorrect');
+    }
+
+    const newPasswordIsSame = await bcrypt.compare(
+      dto.newPassword,
+      user.passwordHash
+    );
+
+    const passwordHash = await bcrypt.hash(dto.newPassword, SALT_ROUNDS);
+
+
+    if (newPasswordIsSame) {
+      throw new BadRequestException(
+        'New password must be different from current password',
+      );
+    }
+
+    await this.usersService.updatePasswordHash(userId, passwordHash);
   }
 
   async me(userId: string) {

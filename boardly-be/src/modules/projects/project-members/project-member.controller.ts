@@ -17,8 +17,8 @@ import { Roles } from '../access/roles.decorator';
 import { ProjectMember } from './project-member.entity';
 import { ProjectRole } from '../project-role.enum';
 import { ProjectMembersService } from '../project-members/project-members.service';
-import { AddMemberDto } from '../project-dto/add-member.dto';
-import { UpdateMemberRoleDto } from '../project-dto/update-member.dto';
+import { AddMemberDto } from '../dto/add-member.dto';
+import { UpdateMemberRoleDto } from '../dto/update-member.dto';
 
 @Controller('projects/:projectId/members')
 @UseGuards(ProjectAccessGuard)

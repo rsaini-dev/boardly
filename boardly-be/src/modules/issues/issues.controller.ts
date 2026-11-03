@@ -1,0 +1,39 @@
+import { Body, Controller, Get, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { ProjectAccessGuard } from '../projects/access/project-access.guard';
+import { ProjectMembership } from '../projects/access/project-membership.decorator';
+import { Roles } from '../projects/access/roles.decorator';
+import { ProjectMember } from '../projects/project-members/project-member.entity';
+import { ProjectRole } from '../projects/project-role.enum';
+import { IssuesService } from './issues.service';
+import { CreateIssueDto } from './dto/create-issue.dto';
+import { number } from 'joi';
+
+@Controller('projects/:projectId/issues')
+@UseGuards(ProjectAccessGuard)
+export class IssuesController {
+  constructor(private readonly issuesService: IssuesService) {}
+
+  @Post()
+  @Roles(ProjectRole.ADMIN, ProjectRole.MEMBER)
+  create(
+    @ProjectMembership() membership: ProjectMember,
+    @CurrentUser('id') userId: string,
+    @Body() dto: CreateIssueDto,
+  ) {
+    return this.issuesService.create(membership, userId, dto);
+  }
+
+  @Get()
+  findAll(@ProjectMembership() membership: ProjectMember) {
+    return this.issuesService.findAll(membership);
+  }
+
+  @Get(':number')
+  findByNumber(
+    @Param('number', ParseIntPipe) number: number,
+    @ProjectMembership() membership: ProjectMember,
+  ) {
+    return this.issuesService.findIssueByNumber(number, membership);
+  }
+}

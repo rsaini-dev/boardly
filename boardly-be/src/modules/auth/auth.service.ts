@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service';
@@ -76,17 +81,16 @@ export class AuthService {
 
     const newPasswordIsSame = await bcrypt.compare(
       dto.newPassword,
-      user.passwordHash
+      user.passwordHash,
     );
-
-    const passwordHash = await bcrypt.hash(dto.newPassword, SALT_ROUNDS);
-
 
     if (newPasswordIsSame) {
       throw new BadRequestException(
         'New password must be different from current password',
       );
     }
+
+    const passwordHash = await bcrypt.hash(dto.newPassword, SALT_ROUNDS);
 
     await this.usersService.updatePasswordHash(userId, passwordHash);
   }

@@ -151,4 +151,8 @@ export class ProjectMembersService {
       viewer: counts[ProjectRole.VIEWER],
     };
   }
+
+  isMember(userId: string, projectId: string): Promise<boolean> {
+    return this.membersRepo.exists({ where: { projectId, userId } });
+  }
 }

@@ -16,8 +16,8 @@ import { Roles } from './access/roles.decorator';
 import { ProjectMember } from './project-members/project-member.entity';
 import { ProjectRole } from './project-role.enum';
 import { ProjectsService } from './projects.service';
-import { CreateProjectDto } from './project-dto/create-project.dto';
-import { UpdateProjectDto } from './project-dto/update-project.dto';
+import { CreateProjectDto } from './dto/create-project.dto';
+import { UpdateProjectDto } from './dto/update-project.dto';
 
 @Controller('projects')
 export class ProjectsController {

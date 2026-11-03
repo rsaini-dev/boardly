@@ -4,8 +4,8 @@ import { DataSource, Repository } from 'typeorm';
 import { Project } from './project.entity';
 import { ProjectMember } from './project-members/project-member.entity';
 import { ProjectRole } from './project-role.enum';
-import { CreateProjectDto } from './project-dto/create-project.dto';
-import { UpdateProjectDto } from './project-dto/update-project.dto';
+import { CreateProjectDto } from './dto/create-project.dto';
+import { UpdateProjectDto } from './dto/update-project.dto';
 
 @Injectable()
 export class ProjectsService {

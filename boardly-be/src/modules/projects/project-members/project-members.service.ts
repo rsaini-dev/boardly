@@ -10,8 +10,8 @@ import { Repository } from 'typeorm';
 import { UsersService } from '../../users/users.service';
 import { ProjectMember } from './project-member.entity';
 import { ProjectRole } from '../project-role.enum';
-import { AddMemberDto } from '../project-dto/add-member.dto';
-import { UpdateMemberRoleDto } from '../project-dto/update-member.dto';
+import { AddMemberDto } from '../dto/add-member.dto';
+import { UpdateMemberRoleDto } from '../dto/update-member.dto';
 
 @Injectable()
 export class ProjectMembersService {

@@ -38,4 +38,13 @@ export class UsersService {
 
     return { id: user.id, name: user.name, email: user.email };
   }
+
+  async updatePasswordHash(userId: string, passwordHash:string): Promise<void>{
+    const result = await this.usersRepo.update(userId, {passwordHash})
+
+    if(!result.affected){
+      throw new UnauthorizedException('User no longer exists')
+    }
+  }
+    
 }

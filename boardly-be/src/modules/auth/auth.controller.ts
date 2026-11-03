@@ -1,8 +1,15 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-import type { AuthUser } from "../../common/types/auth-user.interface"
+import type { AuthUser } from '../../common/types/auth-user.interface';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { UpdatePasswordDto } from './dto/update-password.dto';
@@ -29,7 +36,7 @@ export class AuthController {
     return this.authService.me(user.id);
   }
 
-  @Patch('change-password')
+  @Post('change-password')
   @HttpCode(HttpStatus.NO_CONTENT)
   updatePassword(
     @CurrentUser() user: AuthUser,

@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -14,6 +15,8 @@ import { CreateIssueDto } from './dto/create-issue.dto';
 import { UpdateIssueDto } from './dto/update-issue.dto';
 import { ProjectRole } from '../projects/project-role.enum';
 import { threadId } from 'worker_threads';
+import { allowedNext, canTransition } from './issue-status.role';
+import { UpdateIssueStatusDto } from './dto/update-issue-status.dto';
 
 @Injectable()
 export class IssuesService {
@@ -170,6 +173,38 @@ export class IssuesService {
     }
 
     await this.issuesRepo.delete(issue.id);
+  }
+
+  async changeStatus(
+    membership: ProjectMember,
+    number: number,
+    dto: UpdateIssueStatusDto,
+  ) {
+    const issue = await this.findByNumberOrFail(membership.projectId, number);
+
+    if (issue.status === dto.status) {
+      throw new BadRequestException(`Issue is already ${issue.status}`);
+    }
+    if (!canTransition(issue.status, dto.status)) {
+      throw new BadRequestException(
+        `Cannot move an issue from ${issue.status} to ${dto.status}. ` +
+          `Allowed: ${allowedNext(issue.status).join(', ')}`,
+      );
+    }
+
+    // Compare-and-set: only update if the status is still what we just read
+    const result = await this.issuesRepo.update(
+      { id: issue.id, status: issue.status },
+      { status: dto.status },
+    );
+    if (!result.affected) {
+      throw new ConflictException(
+        'The issue status was changed by someone else. Refresh and try again.',
+      );
+    }
+
+    const updated = await this.findByNumberOrFail(membership.projectId, number);
+    return this.toResponse(updated, membership.project.key);
   }
 
   // Explicit mapping: the response shape is a decision, not whatever the entity holds

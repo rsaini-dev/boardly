@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { Project } from '../projects/project.entity';
@@ -6,6 +11,9 @@ import { ProjectMember } from '../projects/project-members/project-member.entity
 import { ProjectMembersService } from '../projects/project-members/project-members.service';
 import { Issue } from './issue.entity';
 import { CreateIssueDto } from './dto/create-issue.dto';
+import { UpdateIssueDto } from './dto/update-issue.dto';
+import { ProjectRole } from '../projects/project-role.enum';
+import { threadId } from 'worker_threads';
 
 @Injectable()
 export class IssuesService {
@@ -76,14 +84,92 @@ export class IssuesService {
   }
 
   async findIssueByNumber(number: number, membership: ProjectMember) {
+    const issue = await this.findByNumberOrFail(membership.projectId, number);
+    return this.toResponse(issue, membership.project.key);
+  }
+
+  private async findByNumberOrFail(
+    projectId: string,
+    number: number,
+  ): Promise<Issue> {
+    // Postgres integer maxes out at 2,147,483,647; a bigger value would raise a DB error
+    if (number < 1 || number > 2_147_483_647) {
+      throw new NotFoundException('Issue not found');
+    }
     const issue = await this.issuesRepo.findOne({
-      where: { projectId: membership.projectId, number: number },
+      where: { projectId, number },
     });
     if (!issue) {
-      throw new NotFoundException('Not found');
+      throw new NotFoundException('Issue not found');
+    }
+    return issue;
+  }
+
+  async update(membership: ProjectMember, number: number, dto: UpdateIssueDto) {
+    const issue = await this.findByNumberOrFail(membership.projectId, number);
+
+    const isOwn =
+      issue.reporterId === membership.userId ||
+      issue.assigneeId === membership.userId;
+    if (membership.role !== ProjectRole.ADMIN && !isOwn) {
+      throw new ForbiddenException(
+        'You can only edit issues you reported or are assigned to',
+      );
     }
 
-    return this.toResponse(issue, membership.project.key);
+    if (dto.assigneeId) {
+      const isMember = await this.membersService.isMember(
+        membership.projectId,
+        dto.assigneeId,
+      );
+      if (!isMember) {
+        throw new BadRequestException(
+          'Assignee must be a member of this project',
+        );
+      }
+    }
+
+    let changed = false;
+    if (dto.title !== undefined) {
+      issue.title = dto.title;
+      changed = true;
+    }
+    if (dto.description !== undefined) {
+      issue.description = dto.description;
+      changed = true;
+    }
+    if (dto.type !== undefined) {
+      issue.type = dto.type;
+      changed = true;
+    }
+    if (dto.priority !== undefined) {
+      issue.priority = dto.priority;
+      changed = true;
+    }
+    if (dto.assigneeId !== undefined) {
+      issue.assigneeId = dto.assigneeId;
+      changed = true;
+    }
+
+    if (!changed) {
+      throw new BadRequestException('Nothing to update');
+    }
+
+    const saved = await this.issuesRepo.save(issue);
+    return this.toResponse(saved, membership.project.key);
+  }
+
+  async delete(membership: ProjectMember, number: number): Promise<void> {
+    const issue = await this.findByNumberOrFail(membership.projectId, number);
+
+    const isReporter = issue.reporterId === membership.userId;
+    if (membership.role !== ProjectRole.ADMIN && !isReporter) {
+      throw new ForbiddenException(
+        'Only an admin or the reporter can delete an issue',
+      );
+    }
+
+    await this.issuesRepo.delete(issue.id);
   }
 
   // Explicit mapping: the response shape is a decision, not whatever the entity holds

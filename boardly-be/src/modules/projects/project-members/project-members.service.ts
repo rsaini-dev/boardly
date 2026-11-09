@@ -12,6 +12,8 @@ import { ProjectMember } from './project-member.entity';
 import { ProjectRole } from '../project-role.enum';
 import { AddMemberDto } from '../dto/add-member.dto';
 import { UpdateMemberRoleDto } from '../dto/update-member.dto';
+import { DataSource } from 'typeorm';
+import { Issue } from '../../issues/issue.entity';
 
 @Injectable()
 export class ProjectMembersService {
@@ -19,6 +21,7 @@ export class ProjectMembersService {
     @InjectRepository(ProjectMember)
     private readonly membersRepo: Repository<ProjectMember>,
     private readonly usersService: UsersService,
+    private readonly dataSource: DataSource,
   ) {}
 
   /** Used by ProjectAccessGuard. 404 (not 403) so outsiders can't tell a project exists. */
@@ -104,7 +107,6 @@ export class ProjectMembersService {
   async remove(actor: ProjectMember, targetUserId: string): Promise<void> {
     const isSelf = actor.userId === targetUserId;
 
-    // Rule depends on the target, so it stays here instead of in @Roles()
     if (!isSelf && actor.role !== ProjectRole.ADMIN) {
       throw new ForbiddenException('You do not have permission to do this');
     }
@@ -112,13 +114,21 @@ export class ProjectMembersService {
       throw new BadRequestException('The project owner cannot be removed');
     }
 
-    const result = await this.membersRepo.delete({
-      projectId: actor.projectId,
-      userId: targetUserId,
+    await this.dataSource.transaction(async (em) => {
+      const result = await em.delete(ProjectMember, {
+        projectId: actor.projectId,
+        userId: targetUserId,
+      });
+      if (!result.affected) {
+        throw new NotFoundException('Member not found'); // rolls the transaction back
+      }
+
+      await em.update(
+        Issue,
+        { projectId: actor.projectId, assigneeId: targetUserId },
+        { assigneeId: null },
+      );
     });
-    if (!result.affected) {
-      throw new NotFoundException('Member not found');
-    }
   }
 
   async summary(projectId: string) {

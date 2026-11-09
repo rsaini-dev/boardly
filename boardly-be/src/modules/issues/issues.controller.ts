@@ -21,6 +21,7 @@ import { IssuesService } from './issues.service';
 import { CreateIssueDto } from './dto/create-issue.dto';
 import { number } from 'joi';
 import { UpdateIssueDto } from './dto/update-issue.dto';
+import { UpdateIssueStatusDto } from './dto/update-issue-status.dto';
 
 @Controller('projects/:projectId/issues')
 @UseGuards(ProjectAccessGuard)
@@ -68,5 +69,15 @@ export class IssuesController {
     @Param('number', ParseIntPipe) number: number,
   ) {
     return this.issuesService.delete(membership, number);
+  }
+
+  @Patch(':number/status')
+  @Roles(ProjectRole.ADMIN, ProjectRole.MEMBER)
+  changeStatus(
+    @ProjectMembership() membership: ProjectMember,
+    @Param('number', ParseIntPipe) number: number,
+    @Body() dto: UpdateIssueStatusDto,
+  ) {
+    return this.issuesService.changeStatus(membership, number, dto);
   }
 }

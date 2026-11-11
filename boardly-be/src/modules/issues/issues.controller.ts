@@ -10,6 +10,7 @@ import {
   Delete,
   HttpCode,
   HttpStatus,
+  Put,
 } from '@nestjs/common';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ProjectAccessGuard } from '../projects/access/project-access.guard';
@@ -22,6 +23,7 @@ import { CreateIssueDto } from './dto/create-issue.dto';
 import { number } from 'joi';
 import { UpdateIssueDto } from './dto/update-issue.dto';
 import { UpdateIssueStatusDto } from './dto/update-issue-status.dto';
+import { SetIssueLabelsDto } from './dto/set-issue-label.dto';
 
 @Controller('projects/:projectId/issues')
 @UseGuards(ProjectAccessGuard)
@@ -79,5 +81,15 @@ export class IssuesController {
     @Body() dto: UpdateIssueStatusDto,
   ) {
     return this.issuesService.changeStatus(membership, number, dto);
+  }
+
+  @Put(':number/labels')
+  @Roles(ProjectRole.ADMIN, ProjectRole.MEMBER)
+  setLabels(
+    @ProjectMembership() membership: ProjectMember,
+    @Param('number', ParseIntPipe) number: number,
+    @Body() dto: SetIssueLabelsDto,
+  ) {
+    return this.issuesService.setLabels(membership, number, dto);
   }
 }

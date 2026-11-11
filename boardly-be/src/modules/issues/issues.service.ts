@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, FindOptionsRelations, In, Repository } from 'typeorm';
 import { Project } from '../projects/project.entity';
 import { ProjectMember } from '../projects/project-members/project-member.entity';
 import { ProjectMembersService } from '../projects/project-members/project-members.service';
@@ -17,12 +17,16 @@ import { ProjectRole } from '../projects/project-role.enum';
 import { threadId } from 'worker_threads';
 import { allowedNext, canTransition } from './issue-status.role';
 import { UpdateIssueStatusDto } from './dto/update-issue-status.dto';
+import { SetIssueLabelsDto } from './dto/set-issue-label.dto';
+import { Label } from '../labels/label.entity';
 
 @Injectable()
 export class IssuesService {
   constructor(
     @InjectRepository(Issue)
     private readonly issuesRepo: Repository<Issue>,
+    @InjectRepository(Label)
+    private readonly labelsRepo: Repository<Label>,
     private readonly membersService: ProjectMembersService,
     private readonly dataSource: DataSource,
   ) {}
@@ -78,9 +82,11 @@ export class IssuesService {
   async findAll(membership: ProjectMember) {
     const issues = await this.issuesRepo.find({
       where: { projectId: membership.projectId },
-      order: { number: 'DESC' },
+      relations: { labels: true },
+      order: { number: 'DESC', labels: { name: 'ASC' } },
       take: 100, // placeholder cap, real pagination comes on Saturday
     });
+
     return issues.map((issue) =>
       this.toResponse(issue, membership.project.key),
     );
@@ -91,16 +97,17 @@ export class IssuesService {
     return this.toResponse(issue, membership.project.key);
   }
 
-  private async findByNumberOrFail(
+  async findByNumberOrFail(
     projectId: string,
     number: number,
+    relations?: FindOptionsRelations<Issue>,
   ): Promise<Issue> {
-    // Postgres integer maxes out at 2,147,483,647; a bigger value would raise a DB error
     if (number < 1 || number > 2_147_483_647) {
       throw new NotFoundException('Issue not found');
     }
     const issue = await this.issuesRepo.findOne({
       where: { projectId, number },
+      relations: { labels: true, ...relations },
     });
     if (!issue) {
       throw new NotFoundException('Issue not found');
@@ -207,6 +214,34 @@ export class IssuesService {
     return this.toResponse(updated, membership.project.key);
   }
 
+  async setLabels(
+    membership: ProjectMember,
+    number: number,
+    dto: SetIssueLabelsDto,
+  ) {
+    // Load the issue WITH its current labels, so TypeORM can work out which rows to add and remove
+    const issue = await this.findByNumberOrFail(membership.projectId, number, {
+      labels: true,
+    });
+
+    const labels = dto.labelIds.length
+      ? await this.labelsRepo.find({
+          where: { id: In(dto.labelIds), projectId: membership.projectId },
+        })
+      : [];
+
+    // Any id that isn't a label of THIS project makes the counts differ
+    if (labels.length !== dto.labelIds.length) {
+      throw new BadRequestException(
+        'One or more labels do not exist in this project',
+      );
+    }
+
+    issue.labels = labels;
+    await this.issuesRepo.save(issue);
+    return this.toResponse(issue, membership.project.key);
+  }
+
   // Explicit mapping: the response shape is a decision, not whatever the entity holds
   private toResponse(issue: Issue, projectKey: string) {
     return {
@@ -223,6 +258,10 @@ export class IssuesService {
       reporterId: issue.reporterId,
       createdAt: issue.createdAt,
       updatedAt: issue.updatedAt,
+      labels: (issue.labels ?? []).map((label) => ({
+        id: label.id,
+        name: label.name,
+      })),
     };
   }
 }

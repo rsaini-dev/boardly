@@ -17,5 +17,18 @@ services:
       timeout: 3s
       retries: 10
 
+  api:
+    build: ./boardly-be
+    container_name: boardly_api
+    env_file: ./boardly-be/.env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   pgdata:

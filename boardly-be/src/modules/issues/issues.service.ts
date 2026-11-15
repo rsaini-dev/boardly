@@ -135,12 +135,31 @@ export class IssuesService {
       );
     }
     if (query.q) {
-      qb.andWhere(
-        '(issue.title ILIKE :pattern OR issue.description ILIKE :pattern)',
-        {
-          pattern: `%${escapeLike(query.q)}%`,
-        },
+      const match = /^(?:([A-Za-z][A-Za-z0-9]{1,9})-)?([1-9]\d*)$/.exec(
+        query.q.trim(),
       );
+
+      if (match) {
+        const [, projectKey, numberText] = match;
+        const number = Number(numberText);
+
+        if (
+          (projectKey &&
+            projectKey.toUpperCase() !==
+              membership.project.key.toUpperCase()) ||
+          !Number.isSafeInteger(number) ||
+          number > 2_147_483_647
+        ) {
+          qb.andWhere('1 = 0');
+        } else {
+          qb.andWhere('issue.number = :issueNumber', { issueNumber: number });
+        }
+      } else {
+        qb.andWhere(
+          '(issue.title ILIKE :pattern OR issue.description ILIKE :pattern)',
+          { pattern: `%${escapeLike(query.q)}%` },
+        );
+      }
     }
 
     qb.orderBy(

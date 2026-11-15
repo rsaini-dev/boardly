@@ -10,6 +10,8 @@ import { ProjectMember } from '../projects/project-members/project-member.entity
 import { Comment } from './comment.entity';
 import { CommentBodyDto } from './dto/comment-body.dto';
 import { ProjectRole } from '../projects/project-role.enum';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { ActivityAction, publishActivity } from '../activity/activity.events';
 
 @Injectable()
 export class CommentsService {
@@ -17,6 +19,7 @@ export class CommentsService {
     @InjectRepository(Comment)
     private readonly commentsRepo: Repository<Comment>,
     private readonly issuesService: IssuesService,
+    private readonly events: EventEmitter2,
   ) {}
 
   async list(membership: ProjectMember, identifier: string) {
@@ -53,6 +56,15 @@ export class CommentsService {
       }),
     );
 
+    publishActivity(this.events, {
+      projectId: membership.projectId,
+      actorId: membership.userId,
+      action: ActivityAction.COMMENT_CREATED,
+      issueId: issue.id,
+      issueNumber: issue.number,
+      meta: { commentId: saved.id },
+    });
+
     return this.toResponse(await this.findInIssueOrFail(issue.id, saved.id));
   }
 
@@ -74,6 +86,14 @@ export class CommentsService {
 
     comment.body = dto.body;
     await this.commentsRepo.save(comment);
+    publishActivity(this.events, {
+      projectId: membership.projectId,
+      actorId: membership.userId,
+      action: ActivityAction.COMMENT_UPDATED,
+      issueId: issue.id,
+      issueNumber: issue.number,
+      meta: { commentId: comment.id },
+    });
     return this.toResponse(comment);
   }
 
@@ -96,6 +116,14 @@ export class CommentsService {
     }
 
     await this.commentsRepo.delete(commentId);
+    publishActivity(this.events, {
+      projectId: membership.projectId,
+      actorId: membership.userId,
+      action: ActivityAction.COMMENT_DELETED,
+      issueId: issue.id,
+      issueNumber: issue.number,
+      meta: { commentId: comment.id },
+    });
   }
 
   // The comment must belong to THIS issue. Looking it up by id alone would let

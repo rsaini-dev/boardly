@@ -14,13 +14,15 @@ import { Issue } from './issue.entity';
 import { CreateIssueDto } from './dto/create-issue.dto';
 import { UpdateIssueDto } from './dto/update-issue.dto';
 import { ProjectRole } from '../projects/project-role.enum';
-import { threadId } from 'worker_threads';
 import { allowedNext, canTransition } from './issue-status.role';
 import { UpdateIssueStatusDto } from './dto/update-issue-status.dto';
 import { SetIssueLabelsDto } from './dto/set-issue-label.dto';
 import { Label } from '../labels/label.entity';
 import { IssueSortField, ListIssuesQueryDto } from './dto/list-issue.query';
 import { escapeLike } from '../../common/utils/escape-like';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { ActivityAction, publishActivity } from '../activity/activity.events';
+import { diffIssueFields } from './issue-diff';
 
 const SORT_COLUMNS: Record<IssueSortField, string> = {
   number: 'issue.number',
@@ -36,6 +38,7 @@ export class IssuesService {
     private readonly labelsRepo: Repository<Label>,
     private readonly membersService: ProjectMembersService,
     private readonly dataSource: DataSource,
+    private readonly events: EventEmitter2,
   ) {}
 
   async create(
@@ -81,6 +84,16 @@ export class IssuesService {
           position: number * 1000, // ordering inside a board column, refined in Week 3
         }),
       );
+    });
+
+    // logger
+    publishActivity(this.events, {
+      projectId,
+      actorId: reporterId,
+      action: ActivityAction.ISSUE_CREATED,
+      issueId: issue.id,
+      issueNumber: issue.number,
+      meta: { title: issue.title },
     });
 
     return this.toResponse(issue, membership.project.key);
@@ -266,33 +279,53 @@ export class IssuesService {
       }
     }
 
-    let changed = false;
+    const before = {
+      title: issue.title,
+      description: issue.description,
+      type: issue.type,
+      priority: issue.priority,
+      assigneeId: issue.assigneeId,
+    };
+    let hasFieldsToUpdate = false;
     if (dto.title !== undefined) {
+      hasFieldsToUpdate = true;
       issue.title = dto.title;
-      changed = true;
     }
     if (dto.description !== undefined) {
+      hasFieldsToUpdate = true;
       issue.description = dto.description;
-      changed = true;
     }
     if (dto.type !== undefined) {
+      hasFieldsToUpdate = true;
       issue.type = dto.type;
-      changed = true;
     }
     if (dto.priority !== undefined) {
+      hasFieldsToUpdate = true;
       issue.priority = dto.priority;
-      changed = true;
     }
     if (dto.assigneeId !== undefined) {
+      hasFieldsToUpdate = true;
       issue.assigneeId = dto.assigneeId;
-      changed = true;
     }
 
-    if (!changed) {
+    if (!hasFieldsToUpdate) {
       throw new BadRequestException('Nothing to update');
     }
 
+    const changes = diffIssueFields(before, issue);
     const saved = await this.issuesRepo.save(issue);
+
+    if (Object.keys(changes).length > 0) {
+      publishActivity(this.events, {
+        projectId: membership.projectId,
+        actorId: membership.userId,
+        action: ActivityAction.ISSUE_UPDATED,
+        issueId: saved.id,
+        issueNumber: saved.number,
+        meta: { changes },
+      });
+    }
+
     return this.toResponse(saved, membership.project.key);
   }
 
@@ -307,6 +340,14 @@ export class IssuesService {
     }
 
     await this.issuesRepo.delete(issue.id);
+    publishActivity(this.events, {
+      projectId: membership.projectId,
+      actorId: membership.userId,
+      action: ActivityAction.ISSUE_DELETED,
+      issueId: null,
+      issueNumber: issue.number,
+      meta: { title: issue.title },
+    });
   }
 
   async changeStatus(
@@ -337,7 +378,17 @@ export class IssuesService {
       );
     }
 
+    publishActivity(this.events, {
+      projectId: membership.projectId,
+      actorId: membership.userId,
+      action: ActivityAction.ISSUE_STATUS_CHANGED,
+      issueId: issue.id,
+      issueNumber: issue.number,
+      meta: { from: issue.status, to: dto.status },
+    });
+
     const updated = await this.findByIdentifierOrFail(membership, identifier);
+
     return this.toResponse(updated, membership.project.key);
   }
 
@@ -364,9 +415,35 @@ export class IssuesService {
       );
     }
 
+    const previousLabels = issue.labels.map(({ id, name }) => ({ id, name }));
+    const updatedLabels = labels.map(({ id, name }) => ({ id, name }));
+    const previousIds = new Set(previousLabels.map(({ id }) => id));
+    const updatedIds = new Set(updatedLabels.map(({ id }) => id));
+
+    const removed = previousLabels
+      .filter(({ id }) => !updatedIds.has(id))
+      .map(({ name }) => name);
+
+    const added = updatedLabels
+      .filter(({ id }) => !previousIds.has(id))
+      .map(({ name }) => name);
+    const labelsChanged = added.length > 0 || removed.length > 0;
+
     issue.labels = labels;
-    await this.issuesRepo.save(issue);
-    return this.toResponse(issue, membership.project.key);
+    const saved = await this.issuesRepo.save(issue);
+
+    if (labelsChanged) {
+      publishActivity(this.events, {
+        projectId: membership.projectId,
+        actorId: membership.userId,
+        action: ActivityAction.ISSUE_LABELS_CHANGED,
+        issueId: saved.id,
+        issueNumber: saved.number,
+        meta: { added, removed },
+      });
+    }
+
+    return this.toResponse(saved, membership.project.key);
   }
 
   // Explicit mapping: the response shape is a decision, not whatever the entity holds

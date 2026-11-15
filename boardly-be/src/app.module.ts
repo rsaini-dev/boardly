@@ -12,6 +12,8 @@ import { AuthModule } from './modules/auth/auth.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ActivityModule } from './modules/activity/activity.module';
 
 @Module({
   imports: [
@@ -19,6 +21,8 @@ import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
       isGlobal: true,
       validationSchema: envValidationSchema,
     }),
+    EventEmitterModule.forRoot({ wildcard: true }), // lets @OnEvent('issue.*') match every issue event
+    ActivityModule,
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
@@ -42,7 +46,7 @@ import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
-    {provide: APP_INTERCEPTOR, useClass: LoggingInterceptor},
+    { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
   ],
 })
 export class AppModule {}

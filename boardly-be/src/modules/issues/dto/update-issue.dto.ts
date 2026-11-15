@@ -32,6 +32,7 @@ export class UpdateIssueDto {
   priority?: IssuePriority;
 
   @IsOptional() // null is allowed on purpose: it unassigns
+  @ValidateIf((_, value) => value !== undefined && value !== 'me')
   @IsUUID()
   assigneeId?: string | null;
 }

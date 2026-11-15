@@ -6,7 +6,6 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseIntPipe,
   ParseUUIDPipe,
   Patch,
   Post,
@@ -20,7 +19,7 @@ import { ProjectRole } from '../projects/project-role.enum';
 import { CommentsService } from './comments.service';
 import { CommentBodyDto } from './dto/comment-body.dto';
 
-@Controller('projects/:projectId/issues/:number/comments')
+@Controller('projects/:projectId/issues/:identifier/comments')
 @UseGuards(ProjectAccessGuard)
 export class CommentsController {
   constructor(private readonly commentsService: CommentsService) {}
@@ -28,30 +27,30 @@ export class CommentsController {
   @Get()
   list(
     @ProjectMembership() membership: ProjectMember,
-    @Param('number', ParseIntPipe) number: number,
+    @Param('identifier') identifier: string,
   ) {
-    return this.commentsService.list(membership, number);
+    return this.commentsService.list(membership, identifier);
   }
 
   @Post()
   @Roles(ProjectRole.ADMIN, ProjectRole.MEMBER)
   create(
     @ProjectMembership() membership: ProjectMember,
-    @Param('number', ParseIntPipe) number: number,
+    @Param('identifier') identifier: string,
     @Body() dto: CommentBodyDto,
   ) {
-    return this.commentsService.create(membership, number, dto);
+    return this.commentsService.create(membership, identifier, dto);
   }
 
   @Patch(':commentId')
   @Roles(ProjectRole.ADMIN, ProjectRole.MEMBER)
   update(
     @ProjectMembership() membership: ProjectMember,
-    @Param('number', ParseIntPipe) number: number,
+    @Param('identifier') identifier: string,
     @Param('commentId', ParseUUIDPipe) commentId: string,
     @Body() dto: CommentBodyDto,
   ) {
-    return this.commentsService.update(membership, number, commentId, dto);
+    return this.commentsService.update(membership, identifier, commentId, dto);
   }
 
   @Delete(':commentId')
@@ -59,9 +58,9 @@ export class CommentsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   delete(
     @ProjectMembership() membership: ProjectMember,
-    @Param('number', ParseIntPipe) number: number,
+    @Param('identifier') identifier: string,
     @Param('commentId', ParseUUIDPipe) commentId: string,
   ) {
-    return this.commentsService.delete(membership, number, commentId);
+    return this.commentsService.delete(membership, identifier, commentId);
   }
 }

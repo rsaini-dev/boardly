@@ -19,10 +19,10 @@ export class CommentsService {
     private readonly issuesService: IssuesService,
   ) {}
 
-  async list(membership: ProjectMember, number: number) {
-    const issue = await this.issuesService.findByNumberOrFail(
-      membership.projectId,
-      number,
+  async list(membership: ProjectMember, identifier: string) {
+    const issue = await this.issuesService.findByIdentifierOrFail(
+      membership,
+      identifier,
     );
 
     // One query with a join: the author's name comes with each comment
@@ -35,10 +35,14 @@ export class CommentsService {
     return comments.map((c) => this.toResponse(c));
   }
 
-  async create(membership: ProjectMember, number: number, dto: CommentBodyDto) {
-    const issue = await this.issuesService.findByNumberOrFail(
-      membership.projectId,
-      number,
+  async create(
+    membership: ProjectMember,
+    identifier: string,
+    dto: CommentBodyDto,
+  ) {
+    const issue = await this.issuesService.findByIdentifierOrFail(
+      membership,
+      identifier,
     );
 
     const saved = await this.commentsRepo.save(
@@ -54,13 +58,13 @@ export class CommentsService {
 
   async update(
     membership: ProjectMember,
-    number: number,
+    identifier: string,
     commentId: string,
     dto: CommentBodyDto,
   ) {
-    const issue = await this.issuesService.findByNumberOrFail(
-      membership.projectId,
-      number,
+    const issue = await this.issuesService.findByIdentifierOrFail(
+      membership,
+      identifier,
     );
     const comment = await this.findInIssueOrFail(issue.id, commentId);
 
@@ -73,10 +77,14 @@ export class CommentsService {
     return this.toResponse(comment);
   }
 
-  async delete(membership: ProjectMember, number: number, commentId: string) {
-    const issue = await this.issuesService.findByNumberOrFail(
-      membership.projectId,
-      number,
+  async delete(
+    membership: ProjectMember,
+    identifier: string,
+    commentId: string,
+  ) {
+    const issue = await this.issuesService.findByIdentifierOrFail(
+      membership,
+      identifier,
     );
     const comment = await this.findInIssueOrFail(issue.id, commentId);
     const isAuthor = comment.authorId === membership.userId;

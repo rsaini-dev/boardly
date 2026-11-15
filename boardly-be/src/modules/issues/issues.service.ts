@@ -19,7 +19,14 @@ import { allowedNext, canTransition } from './issue-status.role';
 import { UpdateIssueStatusDto } from './dto/update-issue-status.dto';
 import { SetIssueLabelsDto } from './dto/set-issue-label.dto';
 import { Label } from '../labels/label.entity';
+import { IssueSortField, ListIssuesQueryDto } from './dto/list-issue.query';
+import { escapeLike } from '../../common/utils/escape-like';
 
+const SORT_COLUMNS: Record<IssueSortField, string> = {
+  number: 'issue.number',
+  createdAt: 'issue.createdAt',
+  updatedAt: 'issue.updatedAt',
+};
 @Injectable()
 export class IssuesService {
   constructor(
@@ -79,22 +86,119 @@ export class IssuesService {
     return this.toResponse(issue, membership.project.key);
   }
 
-  async findAll(membership: ProjectMember) {
-    const issues = await this.issuesRepo.find({
-      where: { projectId: membership.projectId },
-      relations: { labels: true },
-      order: { number: 'DESC', labels: { name: 'ASC' } },
-      take: 100, // placeholder cap, real pagination comes on Saturday
-    });
+  async findAll(membership: ProjectMember, query: ListIssuesQueryDto) {
+    const { page, limit } = query;
 
-    return issues.map((issue) =>
-      this.toResponse(issue, membership.project.key),
+    if (query.unassigned && query.assigneeId) {
+      throw new BadRequestException(
+        'Use either assigneeId or unassigned, not both',
+      );
+    }
+
+    const qb = this.issuesRepo
+      .createQueryBuilder('issue')
+      .leftJoinAndSelect('issue.labels', 'label') // loads ALL labels of each issue
+      .where('issue.projectId = :projectId', {
+        projectId: membership.projectId,
+      });
+
+    if (query.status?.length) {
+      qb.andWhere('issue.status IN (:...status)', { status: query.status });
+    }
+    if (query.type?.length) {
+      qb.andWhere('issue.type IN (:...type)', { type: query.type });
+    }
+    if (query.priority?.length) {
+      qb.andWhere('issue.priority IN (:...priority)', {
+        priority: query.priority,
+      });
+    }
+
+    if (query.assigneeId) {
+      const assigneeId =
+        query.assigneeId === 'me' ? membership.userId : query.assigneeId;
+
+      qb.andWhere('issue.assigneeId = :assigneeId', { assigneeId });
+    }
+    if (query.unassigned) {
+      qb.andWhere('issue.assigneeId IS NULL');
+    }
+    if (query.labelIds?.length) {
+      // EXISTS instead of filtering on the joined "label" alias: filtering the join
+      // would hide an issue's other labels in the response.
+      qb.andWhere(
+        `EXISTS (
+         SELECT 1 FROM issue_labels il
+         WHERE il.issue_id = issue.id AND il.label_id IN (:...labelIds)
+       )`,
+        { labelIds: query.labelIds },
+      );
+    }
+    if (query.q) {
+      qb.andWhere(
+        '(issue.title ILIKE :pattern OR issue.description ILIKE :pattern)',
+        {
+          pattern: `%${escapeLike(query.q)}%`,
+        },
+      );
+    }
+
+    qb.orderBy(
+      SORT_COLUMNS[query.sort],
+      query.order === 'asc' ? 'ASC' : 'DESC',
     );
+    if (query.sort !== 'number') {
+      // Tie-breaker: without it, rows with equal values can swap places between pages
+      qb.addOrderBy('issue.number', 'DESC');
+    }
+
+    const [issues, total] = await qb
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getManyAndCount();
+
+    return {
+      items: issues.map((issue) =>
+        this.toResponse(issue, membership.project.key),
+      ),
+      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    };
   }
 
-  async findIssueByNumber(number: number, membership: ProjectMember) {
-    const issue = await this.findByNumberOrFail(membership.projectId, number);
+  async findIssueByIdentifier(identifier: string, membership: ProjectMember) {
+    const issue = await this.findByIdentifierOrFail(membership, identifier);
     return this.toResponse(issue, membership.project.key);
+  }
+
+  async findByIdentifierOrFail(
+    membership: ProjectMember,
+    identifier: string,
+    relations?: FindOptionsRelations<Issue>,
+  ): Promise<Issue> {
+    const trimmedIdentifier = identifier.trim();
+    const match = /^(?:([A-Za-z][A-Za-z0-9]{1,9})-)?([1-9]\d*)$/.exec(
+      trimmedIdentifier,
+    );
+    if (!match) {
+      throw new BadRequestException(
+        'Issue identifier must be a number or a key like BRD-12',
+      );
+    }
+
+    const [, projectKey, numberText] = match;
+    if (
+      projectKey &&
+      projectKey.toUpperCase() !== membership.project.key.toUpperCase()
+    ) {
+      throw new NotFoundException('Issue not found');
+    }
+
+    const number = Number(numberText);
+    if (!Number.isSafeInteger(number)) {
+      throw new NotFoundException('Issue not found');
+    }
+
+    return this.findByNumberOrFail(membership.projectId, number, relations);
   }
 
   async findByNumberOrFail(
@@ -115,8 +219,12 @@ export class IssuesService {
     return issue;
   }
 
-  async update(membership: ProjectMember, number: number, dto: UpdateIssueDto) {
-    const issue = await this.findByNumberOrFail(membership.projectId, number);
+  async update(
+    membership: ProjectMember,
+    identifier: string,
+    dto: UpdateIssueDto,
+  ) {
+    const issue = await this.findByIdentifierOrFail(membership, identifier);
 
     const isOwn =
       issue.reporterId === membership.userId ||
@@ -169,8 +277,8 @@ export class IssuesService {
     return this.toResponse(saved, membership.project.key);
   }
 
-  async delete(membership: ProjectMember, number: number): Promise<void> {
-    const issue = await this.findByNumberOrFail(membership.projectId, number);
+  async delete(membership: ProjectMember, identifier: string): Promise<void> {
+    const issue = await this.findByIdentifierOrFail(membership, identifier);
 
     const isReporter = issue.reporterId === membership.userId;
     if (membership.role !== ProjectRole.ADMIN && !isReporter) {
@@ -184,10 +292,10 @@ export class IssuesService {
 
   async changeStatus(
     membership: ProjectMember,
-    number: number,
+    identifier: string,
     dto: UpdateIssueStatusDto,
   ) {
-    const issue = await this.findByNumberOrFail(membership.projectId, number);
+    const issue = await this.findByIdentifierOrFail(membership, identifier);
 
     if (issue.status === dto.status) {
       throw new BadRequestException(`Issue is already ${issue.status}`);
@@ -210,17 +318,17 @@ export class IssuesService {
       );
     }
 
-    const updated = await this.findByNumberOrFail(membership.projectId, number);
+    const updated = await this.findByIdentifierOrFail(membership, identifier);
     return this.toResponse(updated, membership.project.key);
   }
 
   async setLabels(
     membership: ProjectMember,
-    number: number,
+    identifier: string,
     dto: SetIssueLabelsDto,
   ) {
     // Load the issue WITH its current labels, so TypeORM can work out which rows to add and remove
-    const issue = await this.findByNumberOrFail(membership.projectId, number, {
+    const issue = await this.findByIdentifierOrFail(membership, identifier, {
       labels: true,
     });
 

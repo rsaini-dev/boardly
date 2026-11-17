@@ -1,0 +1,95 @@
+.login-page {
+  display: grid;
+  min-height: calc(100vh - 4.25rem);
+  place-items: center;
+  padding: 2rem 1rem;
+  box-sizing: border-box;
+}
+
+.login-card {
+  width: min(100%, 26rem);
+  padding: 1rem;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow:
+    0 12px 28px rgb(15 23 42 / 12%),
+    0 3px 8px rgb(15 23 42 / 6%);
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0.5rem 0 1.5rem;
+  color: #0047ab;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.brand-mark {
+  width: 2rem;
+  height: 2rem;
+  fill: currentColor;
+}
+
+form {
+  display: grid;
+  gap: 0.65rem;
+}
+
+label {
+  margin-top: 0.35rem;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.4rem;
+  box-sizing: border-box;
+  font: inherit;
+}
+
+input:focus {
+  border-color: #0047ab;
+  outline: 2px solid rgb(0 71 171 / 18%);
+}
+
+button {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: #0047ab;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.field-error,
+.form-error {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 0.875rem;
+}
+
+.register-link {
+  margin: 1.25rem 0 0;
+  text-align: center;
+}
+
+.register-link a {
+  color: #0047ab;
+  font-weight: 600;
+}

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard , guestGuard  } from './core/auth.gaurd';
+import { Shell } from './shared/layout/shell';
 
 export const routes: Routes = [
   {
@@ -15,13 +16,22 @@ export const routes: Routes = [
       import('./core/features/auth/register/register').then((m) => m.Register),
   },
   {
-    path: 'projects',
+    path: '',
+    component: Shell,
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./core/features/projects/projects-page/projects-page').then(
-        (m) => m.ProjectsPageComponent,
-      ),
+    children: [
+      {
+        path: 'projects/new',
+        loadComponent: () =>
+          import('./core/features/projects/create-project/create-project').then((m) => m.CreateProject),
+      },
+      {
+        path: 'projects',
+        loadComponent: () =>
+          import('./core/features/projects/projects-page/projects-page').then((m) => m.ProjectsPage),
+      },
+      { path: '', pathMatch: 'full', redirectTo: 'projects' },
+    ],
   },
-  { path: '', pathMatch: 'full', redirectTo: 'projects' },
   { path: '**', redirectTo: 'projects' },
 ];

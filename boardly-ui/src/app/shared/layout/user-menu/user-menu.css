@@ -1,0 +1,73 @@
+:host {
+  display: block;
+}
+
+.user-menu {
+  position: relative;
+}
+
+.profile-button {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  list-style: none;
+}
+
+.profile-button::-webkit-details-marker {
+  display: none;
+}
+
+.profile-button:focus-visible,
+.logout-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.profile-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: currentColor;
+}
+
+.menu-panel {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 0.65rem);
+  right: 0;
+  width: min(16rem, calc(100vw - 2rem));
+  padding: 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.6rem;
+  background: #fff;
+  box-shadow: 0 12px 28px rgb(15 23 42 / 18%);
+  color: #1f2937;
+}
+
+.user-details {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.25rem 0.35rem 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.user-details span {
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+.logout-button {
+  width: 100%;
+  padding: 0.6rem 0.4rem;
+  border: 0;
+  border-top: 1px solid #e2e8f0;
+  background: transparent;
+  color: #b91c1c;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}

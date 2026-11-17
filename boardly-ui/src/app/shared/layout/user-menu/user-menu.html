@@ -1,0 +1,31 @@
+@if (auth.isLoggedIn()) {
+  <details class="user-menu">
+    <summary class="profile-button" aria-label="Open account menu">
+      <svg
+        class="profile-icon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d="M12 12a4.25 4.25 0 1 0 0-8.5 4.25 4.25 0 0 0 0 8.5Zm0 2c-4.1 0-7.5 2.1-7.5 4.7V21h15v-2.3c0-2.6-3.4-4.7-7.5-4.7Z"
+        />
+      </svg>
+    </summary>
+    <div class="menu-panel">
+      @if (auth.user(); as user) {
+        <div class="user-details">
+          <strong>{{ user.name }}</strong>
+          <span>{{ user.email }}</span>
+        </div>
+      } @else {
+        <div class="user-details">
+          <strong>Account</strong>
+        </div>
+      }
+      <button type="button" class="logout-button" (click)="auth.logout()">
+        Log out
+      </button>
+    </div>
+  </details>
+}

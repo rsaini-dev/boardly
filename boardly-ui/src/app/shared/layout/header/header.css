@@ -7,16 +7,15 @@
 .header-content {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   min-height: 4.25rem;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 1.5rem;
+  padding: 0 1rem;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.35rem;
   color: inherit;
   font-size: 1.4rem;
   font-weight: 700;
@@ -40,6 +39,6 @@
 @media (max-width: 600px) {
   .header-content {
     min-height: 3.75rem;
-    padding: 0 1rem;
+    padding: 0 0.75rem;
   }
 }

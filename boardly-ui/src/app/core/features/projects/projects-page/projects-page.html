@@ -1,1 +1,65 @@
-<p>projects-page works!</p>
+<header class="page-header">
+  <h1>Projects</h1>
+  <a routerLink="/projects/new" class="button">Create Project</a>
+</header>
+
+@switch (state()) {
+  @case ('loading') {
+    <p aria-live="polite">Loading projects…</p>
+  }
+  @case ('error') {
+    <div role="alert" class="error-box">
+      <p>{{ error() }}</p>
+      <button type="button" (click)="load()">Try again</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (projects().length === 0) {
+      <section class="empty-state" aria-labelledby="empty-state-title">
+        <svg
+          class="empty-illustration"
+          viewBox="0 0 240 180"
+          role="img"
+          aria-label="An empty project board"
+        >
+          <rect x="34" y="30" width="172" height="118" rx="14" fill="#eaf1ff" />
+          <rect x="52" y="48" width="48" height="82" rx="7" fill="#fff" />
+          <rect x="108" y="48" width="48" height="82" rx="7" fill="#fff" />
+          <rect x="164" y="48" width="24" height="82" rx="7" fill="#fff" />
+          <circle cx="76" cy="68" r="8" fill="#0047ab" opacity=".8" />
+          <path d="M66 91h20M66 101h15" stroke="#9bb7e9" stroke-width="5" stroke-linecap="round" />
+          <circle cx="132" cy="68" r="8" fill="#8ca9dc" />
+          <path d="M122 91h20M122 101h15" stroke="#c3d2ee" stroke-width="5" stroke-linecap="round" />
+          <path d="M176 68h1M174 91h5M174 101h5" stroke="#c3d2ee" stroke-width="5" stroke-linecap="round" />
+          <circle cx="190" cy="42" r="15" fill="#0047ab" />
+          <path d="M190 35v14M183 42h14" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+        </svg>
+        <h2 id="empty-state-title">No projects yet</h2>
+        <p>Start organizing your work by creating your first project.</p>
+        <a routerLink="/projects/new" >Create your first project</a>
+      </section>
+    } @else {
+      <ul class="project-list">
+        @for (project of projects(); track project.id) {
+          <li>
+            <mat-card class="project-card">
+              <mat-card-content>
+                <span class="key-badge">{{ project.key }}</span>
+                <div class="project-details">
+                  <strong>{{ project.name }}</strong>
+                  @if (project.description) {
+                    <p class="muted">{{ project.description }}</p>
+                  }
+                  <p class="muted">
+                    {{ project.role }} · {{ project.issueCounter }} issues created · since
+                    {{ project.createdAt | date: 'mediumDate' }}
+                  </p>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </li>
+        }
+      </ul>
+    }
+  }
+}

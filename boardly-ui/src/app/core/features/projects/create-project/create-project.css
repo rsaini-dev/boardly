@@ -1,0 +1,138 @@
+.create-project-card {
+  width: min(100%, 48rem);
+  margin: 2rem auto;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow:
+    0 12px 28px rgb(15 23 42 / 10%),
+    0 3px 8px rgb(15 23 42 / 5%);
+}
+
+.create-project-card mat-card-content {
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+
+.create-project-content {
+  width: 100%;
+  margin: 0 auto;
+}
+
+.form-header {
+  margin-bottom: 2rem;
+}
+
+.form-header h1 {
+  margin: 0;
+  color: #1f2937;
+}
+
+.form-header p {
+  margin: 0.5rem 0 0;
+  color: #6b7280;
+}
+
+form {
+  display: grid;
+  gap: 0.65rem;
+}
+
+label {
+  margin-top: 0.5rem;
+  color: #1f2937;
+  font-weight: 600;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 0.75rem;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+input:focus,
+textarea:focus {
+  border-color: #0047ab;
+  outline: 2px solid rgb(0 71 171 / 18%);
+}
+
+.key-input {
+  text-transform: uppercase;
+}
+
+textarea {
+  resize: vertical;
+}
+
+small {
+  color: #6b7280;
+}
+
+.field-error,
+.form-error {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 0.875rem;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.cancel-button,
+.create-button {
+  display: inline-flex;
+  min-width: 8rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1rem;
+  border: 1px solid #0047ab;
+  border-radius: 26px;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cancel-button {
+  background: transparent;
+  color: #0047ab;
+}
+
+.create-button {
+  background: #0047ab;
+  color: #fff;
+}
+
+.create-button:hover:not(:disabled) {
+  background: #003b91;
+}
+
+.create-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.cancel-button:focus-visible,
+.create-button:focus-visible {
+  outline: 3px solid rgb(0 71 171 / 25%);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .cancel-button,
+  .create-button {
+    width: 100%;
+  }
+}

@@ -10,6 +10,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { apiErrorMessage } from '../../../api-error';
 import { AuthService } from '../../../services/auth.service';
+import { trimmedLength } from '../../projects/validator';
 
 function passwordsMatch(control: AbstractControl): ValidationErrors | null {
   const password = control.get('password')?.value;
@@ -33,7 +34,7 @@ export class Register {
 
   readonly form = this.fb.group(
     {
-      name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+      name: ['', [Validators.required, trimmedLength(2,100)]],
       email: ['', [Validators.required, Validators.email]],
       password: [
         '',

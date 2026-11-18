@@ -456,6 +456,7 @@ export class IssuesService {
       description: issue.description,
       type: issue.type,
       status: issue.status,
+      allowedStatuses: [...allowedNext(issue.status)],
       priority: issue.priority,
       position: issue.position,
       assigneeId: issue.assigneeId,

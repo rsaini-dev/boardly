@@ -15,7 +15,7 @@ async function main() {
   const projects = await (await fetch(`${BASE}/projects`, { headers })).json();
   const project = projects.find((p) => p.key === 'BRD');
 
-  const N = 20;
+  const N = Number(process.env.ISSUE_COUNT ?? 20);
   const results = await Promise.all(
     Array.from({ length: N }, (_, i) =>
       fetch(`${BASE}/projects/${project.id}/issues`, {

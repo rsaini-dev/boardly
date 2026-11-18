@@ -1,4 +1,12 @@
 /* You can add global styles to this file, and also import other style files */
+html[data-theme='light'] {
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
 body {
   font-family: system-ui, sans-serif;
   margin: 0;
@@ -45,4 +53,73 @@ button {
 }
 .page {
   padding: 1.5rem;
+}
+
+html[data-theme='dark'] body {
+  color: #e5e7eb;
+  background: #111827;
+}
+
+html[data-theme='dark'] .page {
+  background: #111827;
+}
+
+html[data-theme='dark'] input,
+html[data-theme='dark'] textarea {
+  border-color: #475569;
+  background: #1f2937;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .login-card,
+html[data-theme='dark'] .register-card,
+html[data-theme='dark'] .project-card,
+html[data-theme='dark'] .create-project-card,
+html[data-theme='dark'] .issue-card {
+  background: #1f2937;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .column {
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .empty-state h2,
+html[data-theme='dark'] .form-header h1,
+html[data-theme='dark'] label,
+html[data-theme='dark'] .page-header h1,
+html[data-theme='dark'] .register-title {
+  color: #f8fafc;
+}
+
+html[data-theme='dark'] .empty-state p,
+html[data-theme='dark'] .muted,
+html[data-theme='dark'] small,
+html[data-theme='dark'] .breadcrumbs,
+html[data-theme='dark'] .count,
+html[data-theme='dark'] .issue-key,
+html[data-theme='dark'] .assignee,
+html[data-theme='dark'] .form-header p {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .chip {
+  background: #374151;
+  color: #e5e7eb;
+}
+
+html[data-theme='dark'] .chip.priority-critical {
+  background: #7f1d1d;
+  color: #fecaca;
+}
+
+html[data-theme='dark'] .chip.priority-high {
+  background: #7c2d12;
+  color: #fed7aa;
+}
+
+html[data-theme='dark'] .chip.type-bug {
+  background: #713f12;
+  color: #fef08a;
 }

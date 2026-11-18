@@ -123,3 +123,239 @@ html[data-theme='dark'] .chip.type-bug {
   background: #713f12;
   color: #fef08a;
 }
+
+app-board-page .board-toolbar {
+  overflow: visible;
+  margin-bottom: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 6%);
+}
+
+app-board-page .board-toolbar-content {
+  display: flex;
+  min-height: 3.75rem;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  padding: 0.6rem 0.85rem;
+}
+
+app-board-page .board-search {
+  position: relative;
+  display: flex;
+  width: min(27.5rem, 45%);
+  min-width: 8rem;
+  flex: 0 1 27.5rem;
+  align-items: center;
+}
+
+app-board-page .board-search svg {
+  position: absolute;
+  left: 0.7rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: #64748b;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+  pointer-events: none;
+}
+
+app-board-page .board-search input {
+  width: 100%;
+  height: 2.45rem;
+  box-sizing: border-box;
+  padding: 0 0.75rem 0 2.1rem;
+  border: 1px solid #94a3b8;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+app-board-page .board-search input:focus-visible {
+  border-color: #2563eb;
+  outline: 2px solid rgb(37 99 235 / 20%);
+  outline-offset: 1px;
+}
+
+app-board-page .member-filters,
+app-board-page .member-controls {
+  display: flex;
+  align-items: center;
+}
+
+app-board-page .member-filters {
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+app-board-page .member-controls {
+  min-width: 0;
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+app-board-page .member-filter {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #334155;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 700;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+app-board-page .member-filter:hover {
+  background: #cbd5e1;
+}
+
+app-board-page .member-filter.active {
+  border-color: #2563eb;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+app-board-page .member-filter:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+app-board-page .member-more {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+app-board-page .member-more-button {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #2563eb;
+  list-style: none;
+  white-space: nowrap;
+}
+
+app-board-page .member-more-button::-webkit-details-marker {
+  display: none;
+}
+
+
+app-board-page .member-more-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+app-board-page .member-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  display: grid;
+  width: min(16rem, calc(100vw - 3rem));
+  max-height: min(20rem, 60vh);
+  gap: 0.2rem;
+  overflow-y: auto;
+  padding: 0.4rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.65rem;
+  background: #fff;
+  box-shadow: 0 10px 24px rgb(15 23 42 / 16%);
+}
+
+app-board-page .member-list-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: #1f2937;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+app-board-page .member-list-item:hover,
+app-board-page .member-list-item.active {
+  background: #eff6ff;
+}
+
+app-board-page .member-list-item:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
+app-board-page .member-list-item.active .member-list-avatar {
+  border-color: #2563eb;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+app-board-page .member-list-avatar {
+  width: 2rem;
+  height: 2rem;
+  font-size: 0.7rem;
+}
+
+app-board-page .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 600px) {
+  app-board-page .board-toolbar-content {
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  app-board-page .board-search {
+    width: auto;
+    min-width: 5rem;
+    flex: 0 1 12rem;
+  }
+
+  app-board-page .member-controls {
+    gap: 0.3rem;
+  }
+
+  app-board-page .member-filters {
+    gap: 0.25rem;
+  }
+
+  app-board-page .member-filter {
+    width: 1.9rem;
+    height: 1.9rem;
+    font-size: 0.65rem;
+  }
+
+  app-board-page .member-more-button {
+    min-height: 1.9rem;
+    padding: 0 0.4rem;
+    font-size: 0.7rem;
+  }
+}

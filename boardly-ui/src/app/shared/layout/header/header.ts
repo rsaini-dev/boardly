@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
 import { UserMenu } from '../user-menu/user-menu';
 
 @Component({
@@ -8,4 +9,6 @@ import { UserMenu } from '../user-menu/user-menu';
   styleUrl: './header.css',
   templateUrl: './header.html',
 })
-export class Header {}
+export class Header {
+  protected readonly auth = inject(AuthService);
+}

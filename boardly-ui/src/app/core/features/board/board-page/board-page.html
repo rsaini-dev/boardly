@@ -1,7 +1,4 @@
 <header class="page-header">
-  <h1>
-    {{ project()?.name }} <span class="key-badge">{{ project()?.key }}</span>
-  </h1>
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     @for (breadcrumb of breadcrumbs; track breadcrumb.label; let last = $last) {
       @if (breadcrumb.url && !last) {
@@ -14,6 +11,9 @@
       }
     }
   </nav>
+  <h1>
+    {{ project()?.name }} <span class="key-badge">{{ project()?.key }}</span>
+  </h1>
 </header>
 
 @if (moveError(); as message) {
@@ -34,13 +34,80 @@
     </div>
   }
   @case ('ready') {
+    <mat-card class="board-toolbar">
+      <mat-card-content class="board-toolbar-content">
+        <label class="board-search">
+          <span class="visually-hidden">Search issues</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="10.8" cy="10.8" r="6.8" />
+            <path d="m16 16 4.5 4.5" />
+          </svg>
+          <input type="search" placeholder="Search issues" />
+        </label>
+        <div class="member-controls">
+          <div class="member-filters" role="group" aria-label="Filter issues by assignee">
+            @for (member of visibleMembers(); track member.userId) {
+              <button
+                type="button"
+                class="member-filter"
+                [class.active]="selectedMemberIds().has(member.userId)"
+                [attr.aria-label]="'Filter issues assigned to ' + member.name"
+                [attr.aria-pressed]="selectedMemberIds().has(member.userId)"
+                [title]="member.name"
+                (click)="toggleMemberFilter(member.userId)"
+              >
+                {{ memberInitials(member.name) }}
+              </button>
+            }
+          </div>
+          @if (hiddenMemberCount() > 0) {
+            <details class="member-more">
+              <summary
+                class="member-more-button"
+                [attr.aria-label]="'Show all ' + members().length + ' project members'"
+              >
+                More +{{ hiddenMemberCount() }}
+              </summary>
+              <div class="member-list" role="group" aria-label="All project members">
+                @for (member of members(); track member.userId) {
+                  <button
+                    type="button"
+                    class="member-list-item"
+                    [class.active]="selectedMemberIds().has(member.userId)"
+                    [attr.aria-pressed]="selectedMemberIds().has(member.userId)"
+                    (click)="toggleMemberFilter(member.userId)"
+                  >
+                    <span class="member-filter member-list-avatar">
+                      {{ memberInitials(member.name) }}
+                    </span>
+                    <span>{{ member.name }}</span>
+                  </button>
+                }
+              </div>
+            </details>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
     @if (total() > issues().length) {
       <p class="issue-limit-banner" role="status">
         Showing the first {{ issues().length }} of {{ total() }} issues.
       </p>
     }
     @if (!canMove()) {
-      <p class="muted">You have view-only access to this project.</p>
+      <p class="view-only-banner" role="status">
+        <svg
+          class="view-only-icon"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v6" />
+          <circle class="view-only-icon-dot" cx="12" cy="17" r="1" />
+        </svg>
+        <span>You have view-only access to this project.</span>
+      </p>
     }
 
     <div class="board" cdkDropListGroup>

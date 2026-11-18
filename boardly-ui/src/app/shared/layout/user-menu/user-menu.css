@@ -11,27 +11,24 @@
   width: 2.5rem;
   height: 2.5rem;
   place-items: center;
-  border: 1px solid rgb(255 255 255 / 55%);
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  color: #fff;
+  background: #dbeafe;
+  color: #1e3a8a;
   cursor: pointer;
-  list-style: none;
-}
-
-.profile-button::-webkit-details-marker {
-  display: none;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .profile-button:focus-visible,
-.logout-button:focus-visible {
+.menu-action:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
 
-.profile-icon {
-  width: 1.5rem;
-  height: 1.5rem;
-  fill: currentColor;
+.profile-button:hover {
+  background: #bfdbfe;
 }
 
 .menu-panel {
@@ -39,7 +36,7 @@
   z-index: 10;
   top: calc(100% + 0.65rem);
   right: 0;
-  width: min(16rem, calc(100vw - 2rem));
+  width: min(12rem, calc(100vw - 2rem));
   padding: 0.75rem;
   border: 1px solid #e2e8f0;
   border-radius: 0.6rem;
@@ -48,26 +45,116 @@
   color: #1f2937;
 }
 
-.user-details {
-  display: grid;
-  gap: 0.25rem;
-  padding: 0.25rem 0.35rem 0.75rem;
+.menu-profile {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.35rem 0.4rem 0.8rem;
+  border-bottom: 1px solid #e2e8f0;
   overflow-wrap: anywhere;
 }
 
-.user-details span {
+.profile-copy {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.profile-copy > span {
   color: #64748b;
   font-size: 0.875rem;
 }
 
-.logout-button {
+.profile-copy .profile-email {
+  font-size: 0.8rem;
+}
+
+.menu-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+  fill: currentColor;
+}
+
+.theme-icon {
+  color: #d97706;
+}
+
+.menu-action {
+  display: flex;
   width: 100%;
-  padding: 0.6rem 0.4rem;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.4rem;
   border: 0;
-  border-top: 1px solid #e2e8f0;
+  border-radius: 0.35rem;
   background: transparent;
-  color: #b91c1c;
+  color: inherit;
   cursor: pointer;
   font: inherit;
   text-align: left;
+}
+
+.menu-action:hover {
+  background: #f1f5f9;
+}
+
+.theme-value {
+  margin-left: auto;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.logout-button {
+  border-top: 1px solid #e2e8f0;
+  border-radius: 0;
+  color: #b91c1c;
+}
+
+.logout-button:hover {
+  background: #fef2f2;
+}
+
+:host-context(html[data-theme='dark']) .profile-button {
+  background: #1e3a8a;
+  color: #dbeafe;
+}
+
+:host-context(html[data-theme='dark']) .profile-button:hover {
+  background: #1d4ed8;
+}
+
+:host-context(html[data-theme='dark']) .menu-panel {
+  border-color: #475569;
+  background: #1f2937;
+  color: #f8fafc;
+}
+
+:host-context(html[data-theme='dark']) .menu-profile,
+:host-context(html[data-theme='dark']) .logout-button {
+  border-color: #475569;
+}
+
+:host-context(html[data-theme='dark']) .profile-copy > span,
+:host-context(html[data-theme='dark']) .theme-value {
+  color: #cbd5e1;
+}
+
+:host-context(html[data-theme='dark']) .menu-action:hover {
+  background: #334155;
+}
+
+:host-context(html[data-theme='dark']) .logout-button {
+  color: #fca5a5;
+}
+
+:host-context(html[data-theme='dark']) .logout-button:hover {
+  background: #450a0a;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile-button,
+  .menu-action {
+    transition: background-color 120ms ease;
+  }
 }

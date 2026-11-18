@@ -56,7 +56,19 @@ export class BoardPage {
 
   // The board is DERIVED from one list. Moving a card means changing that issue's
   // status, and the columns recompute. No per-column arrays to keep in sync.
-  readonly columns = computed(() => groupIssuesByStatus(this.issues()));
+  readonly selectedMemberIds = signal<ReadonlySet<string>>(new Set());
+  readonly visibleMembers = computed(() => this.members().slice(0, 7));
+  readonly hiddenMemberCount = computed(() =>
+    Math.max(0, this.members().length - this.visibleMembers().length),
+  );
+  readonly filteredIssues = computed(() => {
+    const selectedIds = this.selectedMemberIds();
+    if (selectedIds.size === 0) return this.issues();
+    return this.issues().filter(
+      (issue) => issue.assigneeId !== null && selectedIds.has(issue.assigneeId),
+    );
+  });
+  readonly columns = computed(() => groupIssuesByStatus(this.filteredIssues()));
   readonly memberNames = computed(
     () => new Map(this.members().map((member) => [member.userId, member.name])),
   );
@@ -101,6 +113,23 @@ export class BoardPage {
   assigneeName(issue: Issue): string {
     if (issue.assigneeId === null) return 'Unassigned';
     return this.memberNames().get(issue.assigneeId) ?? 'Unknown assignee';
+  }
+
+  memberInitials(name: string): string {
+    const words = name.trim().split(/\s+/).filter(Boolean);
+    if (words.length > 1) {
+      return `${words[0][0]}${words[words.length - 1][0]}`.toUpperCase();
+    }
+    return words[0]?.slice(0, 2).toUpperCase() || '?';
+  }
+
+  toggleMemberFilter(userId: string): void {
+    this.selectedMemberIds.update((selectedIds) => {
+      const updatedIds = new Set(selectedIds);
+      if (updatedIds.has(userId)) updatedIds.delete(userId);
+      else updatedIds.add(userId);
+      return updatedIds;
+    });
   }
 
   isBlocked(status: string): boolean {

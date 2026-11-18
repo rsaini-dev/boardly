@@ -16,4 +16,10 @@ export class ProjectsService {
   create(body: CreateProjectRequest): Observable<Project> {
     return this.http.post<Project>(this.baseUrl, body);
   }
+
+  getProjectIssueById(projectId: string): Observable<Project> {
+    return this.http.get<Project>(`${this.baseUrl}/${projectId}`);
+  }
+
+
 }

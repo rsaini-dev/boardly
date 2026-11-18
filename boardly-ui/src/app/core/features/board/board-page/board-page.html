@@ -1,0 +1,95 @@
+<header class="page-header">
+  <h1>
+    {{ project()?.name }} <span class="key-badge">{{ project()?.key }}</span>
+  </h1>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    @for (breadcrumb of breadcrumbs; track breadcrumb.label; let last = $last) {
+      @if (breadcrumb.url && !last) {
+        <a [routerLink]="breadcrumb.url">{{ breadcrumb.label }}</a>
+      } @else {
+        <span [attr.aria-current]="last ? 'page' : null">{{ breadcrumb.label }}</span>
+      }
+      @if (!last) {
+        <span class="breadcrumb-separator" aria-hidden="true">&gt;</span>
+      }
+    }
+  </nav>
+</header>
+
+@if (moveError(); as message) {
+  <p class="move-error" role="alert">
+    {{ message }}
+    <button type="button" (click)="moveError.set(null)">Dismiss</button>
+  </p>
+}
+
+@switch (state()) {
+  @case ('loading') {
+    <p aria-live="polite">Loading board…</p>
+  }
+  @case ('error') {
+    <div role="alert" class="error-box">
+      <p>{{ error() }}</p>
+      <button type="button" (click)="load()">Try again</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (total() > issues().length) {
+      <p class="issue-limit-banner" role="status">
+        Showing the first {{ issues().length }} of {{ total() }} issues.
+      </p>
+    }
+    @if (!canMove()) {
+      <p class="muted">You have view-only access to this project.</p>
+    }
+
+    <div class="board" cdkDropListGroup>
+      @for (column of columns(); track column.status) {
+        <mat-card class="column" [class.blocked]="isBlocked(column.status)">
+          <mat-card-header>
+            <mat-card-title>
+              {{ column.title }} <span class="count">{{ column.issues.length }}</span>
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div
+              class="drop-area"
+              cdkDropList
+              cdkDropListSortingDisabled
+              [cdkDropListData]="column.status"
+              [cdkDropListEnterPredicate]="canEnter"
+              (cdkDropListDropped)="onDrop($event)"
+            >
+              @for (issue of column.issues; track issue.id) {
+                <mat-card
+                  class="issue-card"
+                  [class.pending]="pendingIds().has(issue.id)"
+                  cdkDrag
+                  [cdkDragData]="issue"
+                  [cdkDragDisabled]="!canMove() || pendingIds().has(issue.id)"
+                  (cdkDragStarted)="dragging.set(issue)"
+                  (cdkDragEnded)="dragging.set(null)"
+                >
+                  <mat-card-content>
+                    <span class="issue-key">{{ issue.key }}</span>
+                    <strong>{{ issue.title }}</strong>
+                    <span class="assignee">{{ assigneeName(issue) }}</span>
+                    <div class="meta">
+                      <span class="chip type-{{ issue.type }}">{{ issue.type | uppercase }}</span>
+                      <span class="chip priority-{{ issue.priority }}">
+                        {{ priorityLabels[issue.priority] }}
+                      </span>
+                      @for (label of issue.labels; track label.id) {
+                        <span class="chip label">{{ label.name | uppercase }}</span>
+                      }
+                    </div>
+                  </mat-card-content>
+                </mat-card>
+              }
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
+}

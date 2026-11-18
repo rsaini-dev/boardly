@@ -1,0 +1,143 @@
+.page-header {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 10px;
+}
+
+.page-header h1 {
+  margin: 0;
+}
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.breadcrumbs a {
+  color: #0047ab;
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.breadcrumb-separator {
+  color: #94a3b8;
+}
+
+.board {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+}
+.column {
+  flex: 1 0 260px;
+  min-width: 260px;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #f3f4f6;
+  box-shadow: none;
+  transition: opacity 0.15s;
+}
+.column mat-card-header {
+  padding: 1rem 1rem 0.5rem;
+}
+.column mat-card-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.column mat-card-content {
+  padding: 0 0.75rem 0.75rem;
+}
+.column.blocked {
+  opacity: 0.4;
+}
+.count {
+  color: #6b7280;
+  font-weight: 400;
+}
+.drop-area {
+  min-height: 80px;
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  padding: 0.25rem;
+}
+.issue-card {
+  display: grid;
+  border: 0;
+  border-radius: 0.6rem;
+  background: #fff;
+  box-shadow:
+    0 4px 12px rgb(15 23 42 / 8%),
+    0 1px 3px rgb(15 23 42 / 5%);
+  cursor: grab;
+}
+.issue-card mat-card-content {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.85rem;
+}
+.issue-card.pending {
+  opacity: 0.6;
+  cursor: progress;
+}
+.issue-key {
+  font-family: monospace;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+.assignee {
+  color: #475569;
+  font-size: 0.8rem;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.chip {
+  font-size: 0.7rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: #e5e7eb;
+}
+.chip.priority-critical {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.chip.priority-high {
+  background: #ffedd5;
+  color: #9a3412;
+}
+.chip.type-bug {
+  background: #fef3c7;
+  color: #92400e;
+}
+.move-error {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+}
+.issue-limit-banner {
+  background: #fef3c7;
+  color: #92400e;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+}
+.cdk-drag-preview {
+  box-shadow: 0 8px 20px rgb(15 23 42 / 22%);
+}
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+.cdk-drag-animating {
+  transition: transform 200ms ease;
+}

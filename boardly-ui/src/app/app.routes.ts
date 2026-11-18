@@ -1,19 +1,17 @@
 import { Routes } from '@angular/router';
-import { authGuard , guestGuard  } from './core/auth.gaurd';
+import { authGuard, guestGuard } from './core/auth.gaurd';
 import { Shell } from './shared/layout/shell';
 
 export const routes: Routes = [
   {
     path: 'login',
-    canActivate: [guestGuard],   // add once you've written it
-    loadComponent: () =>
-      import('./core/features/auth/login/login').then((m) => m.LoginComponent),
+    canActivate: [guestGuard], // add once you've written it
+    loadComponent: () => import('./core/features/auth/login/login').then((m) => m.LoginComponent),
   },
   {
     path: 'register',
     canActivate: [guestGuard],
-    loadComponent: () =>
-      import('./core/features/auth/register/register').then((m) => m.Register),
+    loadComponent: () => import('./core/features/auth/register/register').then((m) => m.Register),
   },
   {
     path: '',
@@ -23,14 +21,23 @@ export const routes: Routes = [
       {
         path: 'projects/new',
         loadComponent: () =>
-          import('./core/features/projects/create-project/create-project').then((m) => m.CreateProject),
+          import('./core/features/projects/create-project/create-project').then(
+            (m) => m.CreateProject,
+          ),
       },
       {
         path: 'projects',
         loadComponent: () =>
-          import('./core/features/projects/projects-page/projects-page').then((m) => m.ProjectsPage),
+          import('./core/features/projects/projects-page/projects-page').then(
+            (m) => m.ProjectsPage,
+          ),
       },
       { path: '', pathMatch: 'full', redirectTo: 'projects' },
+
+      {
+        path: 'projects/:projectId/board',
+        loadComponent: () => import('./core/features/board/board-page/board-page').then((m) => m.BoardPage),
+      },
     ],
   },
   { path: '**', redirectTo: 'projects' },

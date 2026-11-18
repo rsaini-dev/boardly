@@ -13,6 +13,26 @@
       </svg>
       <span>Boardly</span>
     </a>
+    @if (auth.isLoggedIn()) {
+      <div class="header-actions">
+        <label class="search-field">
+          <span class="visually-hidden">Search</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="10.8" cy="10.8" r="6.8" />
+            <path d="m16 16 4.5 4.5" />
+          </svg>
+          <input type="search" placeholder="Search" aria-label="Search" />
+        </label>
+        <a class="create-button" routerLink="/projects/new">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>Create</span>
+        </a>
+      </div>
+    }
+    @if (auth.isLoggedIn()) {
     <app-user-menu />
+    }
   </div>
 </header>

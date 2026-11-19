@@ -2,59 +2,83 @@
   <mat-card-content>
     <section class="create-project-content">
       <header class="form-header">
-        <h1>Create a project</h1>
-        <p>Set up a project to organize your team's work.</p>
-      </header>
-
-      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <label for="name">Name</label>
-        <input
-          id="name"
-          formControlName="name"
-          autocomplete="off"
-          (input)="updateSuggestedKey()"
-        />
-        @if (form.controls.name.touched && form.controls.name.invalid) {
-          <p class="field-error">Name must be 2 to 100 characters.</p>
-        }
-
-        <label for="key">Key</label>
-        <input
-          id="key"
-          formControlName="key"
-          class="key-input"
-          autocomplete="off"
-          (input)="markKeyAsEdited()"
-        />
-        @if (form.controls.key.pristine) {
-          <small>
-            Suggested from the project name; you can customize it. Use 2 to 10 letters or digits,
-            starting with a letter. Issue keys will look like KEY-12.
-          </small>
-        }
-        @if (form.controls.key.touched && form.controls.key.hasError('keyTaken')) {
-          <p class="field-error" role="alert">This key is already in use.</p>
-        } @else if (form.controls.key.touched && form.controls.key.invalid) {
-          <p class="field-error">Key must be 2 to 10 letters or digits and start with a letter.</p>
-        }
-
-        <label for="description">Description (optional)</label>
-        <textarea id="description" formControlName="description" rows="4"></textarea>
-        @if (form.controls.description.invalid) {
-          <p class="field-error">Description can be at most 2000 characters.</p>
-        }
-
-        @if (error(); as message) {
-          <p class="form-error" role="alert">{{ message }}</p>
-        }
-
-        <div class="form-actions">
-          <a routerLink="/projects" class="cancel-button">Cancel</a>
-          <button type="submit" class="create-button" [disabled]="loading()">
-            {{ loading() ? 'Creating…' : 'Create project' }}
+        <div class="create-mode-toggle" role="group" aria-label="Choose what to create">
+          <button
+            type="button"
+            class="create-mode-option"
+            [class.is-active]="mode() === 'project'"
+            [attr.aria-pressed]="mode() === 'project'"
+            (click)="setMode('project')"
+          >
+            Create Project
+          </button>
+          <button
+            type="button"
+            class="create-mode-option"
+            [class.is-active]="mode() === 'feature'"
+            [attr.aria-pressed]="mode() === 'feature'"
+            (click)="setMode('feature')"
+          >
+            Create Feature / Issue
           </button>
         </div>
-      </form>
+      </header>
+
+      @if (mode() === 'project') {
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <label for="name">Name</label>
+          <input
+            id="name"
+            formControlName="name"
+            autocomplete="off"
+            (input)="updateSuggestedKey()"
+          />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <p class="field-error">Name must be 2 to 100 characters.</p>
+          }
+
+          <label for="key">Key</label>
+          <input
+            id="key"
+            formControlName="key"
+            class="key-input"
+            autocomplete="off"
+            (input)="markKeyAsEdited()"
+          />
+          @if (form.controls.key.pristine) {
+            <small>
+              Suggested from the project name; you can customize it. Use 2 to 10 letters or digits,
+              starting with a letter. Issue keys will look like KEY-12.
+            </small>
+          }
+          @if (form.controls.key.touched && form.controls.key.hasError('keyTaken')) {
+            <p class="field-error" role="alert">This key is already in use.</p>
+          } @else if (form.controls.key.touched && form.controls.key.invalid) {
+            <p class="field-error">
+              Key must be 2 to 10 letters or digits and start with a letter.
+            </p>
+          }
+
+          <label for="description">Description (optional)</label>
+          <textarea id="description" formControlName="description" rows="4"></textarea>
+          @if (form.controls.description.invalid) {
+            <p class="field-error">Description can be at most 2000 characters.</p>
+          }
+
+          @if (error(); as message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+          }
+
+          <div class="form-actions">
+            <button class="cancel-button" (click)="cancel()">Cancel</button>
+            <button type="submit" class="create-button" [disabled]="loading()">
+              {{ loading() ? 'Creating…' : 'Create project' }}
+            </button>
+          </div>
+        </form>
+      } @else {
+        <app-issue-create />
+      }
     </section>
   </mat-card-content>
 </mat-card>

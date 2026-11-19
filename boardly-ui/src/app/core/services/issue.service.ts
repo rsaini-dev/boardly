@@ -2,7 +2,13 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Issue, IssueStatus, Page } from '../../models/issue.model';
+import {
+  CreateIssueRequest,
+  Issue,
+  IssueStatus,
+  Page,
+  UpdateIssueRequest,
+} from '../../models/issue.model';
 
 @Injectable({ providedIn: 'root' })
 export class IssuesService {
@@ -17,7 +23,27 @@ export class IssuesService {
     return this.http.get<Page<Issue>>(this.url(projectId), { params });
   }
 
+  create(projectId: string, body: CreateIssueRequest): Observable<Issue> {
+    return this.http.post<Issue>(this.url(projectId), body);
+  }
+
   changeStatus(projectId: string, number: number, status: IssueStatus): Observable<Issue> {
     return this.http.patch<Issue>(`${this.url(projectId)}/${number}/status`, { status });
+  }
+
+  get(projectId: string, ref: string): Observable<Issue> {
+    return this.http.get<Issue>(`${this.url(projectId)}/${encodeURIComponent(ref)}`);
+  }
+
+  update(projectId: string, number: number, body: UpdateIssueRequest): Observable<Issue> {
+    return this.http.patch<Issue>(`${this.url(projectId)}/${number}`, body);
+  }
+
+  setLabels(projectId: string, number: number, labelIds: string[]): Observable<Issue> {
+    return this.http.put<Issue>(`${this.url(projectId)}/${number}/labels`, { labelIds });
+  }
+
+  remove(projectId: string, number: number): Observable<void> {
+    return this.http.delete<void>(`${this.url(projectId)}/${number}`);
   }
 }

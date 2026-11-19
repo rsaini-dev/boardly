@@ -162,7 +162,9 @@ export class ProjectMembersService {
     };
   }
 
-  isMember(userId: string, projectId: string): Promise<boolean> {
-    return this.membersRepo.exists({ where: { projectId, userId } });
+  async isMember(userId: string, projectId: string): Promise<boolean> {
+    return this.membersRepo.exists({
+      where: { projectId, userId },
+    });
   }
 }

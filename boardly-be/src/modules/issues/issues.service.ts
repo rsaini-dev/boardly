@@ -50,8 +50,8 @@ export class IssuesService {
 
     if (dto.assigneeId) {
       const isMember = await this.membersService.isMember(
-        projectId,
         dto.assigneeId,
+        projectId,
       );
       if (!isMember) {
         throw new BadRequestException(
@@ -269,8 +269,8 @@ export class IssuesService {
 
     if (dto.assigneeId) {
       const isMember = await this.membersService.isMember(
-        membership.projectId,
         dto.assigneeId,
+        membership.projectId,
       );
       if (!isMember) {
         throw new BadRequestException(

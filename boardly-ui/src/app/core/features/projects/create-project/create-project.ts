@@ -1,17 +1,18 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { apiErrorMessage } from '../../../api-error';
 import { trimmedLength } from '../validator';
 import { ProjectsService } from '../../../services/project.service';
 import { PROJECT_KEY_PATTERN } from '../../../../models/project.model';
 import { suggestProjectKey } from '../project-key';
-
+import { Location } from '@angular/common';
+import { IssueCreate } from '../../issues/issue-create/issue-create';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, MatCardModule],
+  imports: [ReactiveFormsModule, MatCardModule, IssueCreate],
   selector: 'app-create-project',
   styleUrl: './create-project.css',
   templateUrl: './create-project.html',
@@ -20,7 +21,7 @@ export class CreateProject {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly projectsService = inject(ProjectsService);
   private readonly router = inject(Router);
-
+  private readonly location = inject(Location);
   readonly form = this.fb.group({
     name: ['', [Validators.required, trimmedLength(2, 100)]],
     key: ['BRD1', [Validators.required, Validators.pattern(PROJECT_KEY_PATTERN)]],
@@ -29,14 +30,13 @@ export class CreateProject {
 
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly mode = signal<'project' | 'feature'>('project');
 
   private keyWasEdited = false;
 
   updateSuggestedKey(): void {
     if (!this.keyWasEdited) {
-      this.form.controls.key.setValue(
-        suggestProjectKey(this.form.controls.name.value),
-      );
+      this.form.controls.key.setValue(suggestProjectKey(this.form.controls.name.value));
     }
   }
 
@@ -47,10 +47,12 @@ export class CreateProject {
     if (errors?.['keyTaken']) {
       const remainingErrors = { ...errors };
       delete remainingErrors['keyTaken'];
-      keyControl.setErrors(
-        Object.keys(remainingErrors).length > 0 ? remainingErrors : null,
-      );
+      keyControl.setErrors(Object.keys(remainingErrors).length > 0 ? remainingErrors : null);
     }
+  }
+
+  setMode(mode: 'project' | 'feature'): void {
+    this.mode.set(mode);
   }
 
   submit(): void {
@@ -88,5 +90,9 @@ export class CreateProject {
           this.loading.set(false);
         },
       });
+  }
+
+  cancel() {
+    this.location.back();
   }
 }

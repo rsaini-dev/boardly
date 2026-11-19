@@ -96,12 +96,7 @@
     }
     @if (!canMove()) {
       <p class="view-only-banner" role="status">
-        <svg
-          class="view-only-icon"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          focusable="false"
-        >
+        <svg class="view-only-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <circle cx="12" cy="12" r="9" />
           <path d="M12 7v6" />
           <circle class="view-only-icon-dot" cx="12" cy="17" r="1" />
@@ -138,7 +133,11 @@
                   (cdkDragEnded)="dragging.set(null)"
                 >
                   <mat-card-content>
-                    <span class="issue-key">{{ issue.key }}</span>
+                    <a
+                      class="issue-key"
+                      [routerLink]="['/projects', projectId, 'issues', issue.key]"
+                      >{{ issue.key }}</a
+                    >
                     <strong>{{ issue.title }}</strong>
                     <span class="assignee">{{ assigneeName(issue) }}</span>
                     <div class="meta">

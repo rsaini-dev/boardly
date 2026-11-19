@@ -36,7 +36,14 @@ export const routes: Routes = [
 
       {
         path: 'projects/:projectId/board',
-        loadComponent: () => import('./core/features/board/board-page/board-page').then((m) => m.BoardPage),
+        loadComponent: () =>
+          import('./core/features/board/board-page/board-page').then((m) => m.BoardPage),
+      },
+
+      {
+        path: 'projects/:projectId/issues/:ref',
+        loadComponent: () =>
+          import('./core/features/issue-details/issue-details').then((m) => m.IssueDetails),
       },
     ],
   },

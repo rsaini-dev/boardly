@@ -42,6 +42,39 @@ export interface Issue {
   labels: Label[];
 }
 
+export interface UpdateIssueRequest {
+  title?: string;
+  description?: string | null;
+  type?: IssueType;
+  priority?: IssuePriority;
+  assigneeId?: string | null;
+}
+
+export interface CreateIssueRequest {
+  title: string;
+  description?: string;
+  type?: IssueType;
+  priority?: IssuePriority;
+  assigneeId?: string;
+}
+
+export interface IssueComment {
+  id: string;
+  body: string;
+  author: { id: string; name: string };
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ActivityEntry {
+  id: string;
+  action: string; // a plain string on purpose: new actions will appear (see Task A)
+  issueNumber: number | null;
+  meta: Record<string, unknown>;
+  actor: { id: string; name: string };
+  createdAt: string;
+}
+
 export interface Page<T> {
   items: T[];
   meta: { page: number; limit: number; total: number; totalPages: number };

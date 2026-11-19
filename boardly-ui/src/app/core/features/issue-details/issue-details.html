@@ -1,0 +1,264 @@
+@switch (state()) {
+  @case ('loading') {
+    <p aria-live="polite">Loading issue…</p>
+  }
+  @case ('error') {
+    <div role="alert" class="error-box">
+      <p>{{ error() }}</p>
+      <button type="button" (click)="load()">Try again</button>
+      <a [routerLink]="['/projects', projectId, 'board']">Back to board</a>
+    </div>
+  }
+  @case ('ready') {
+    @if (issue(); as current) {
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a routerLink="/projects">Projects</a>
+        <span aria-hidden="true">/</span>
+        <a [routerLink]="['/projects', projectId, 'board']">{{ project()?.name }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ current.key }}</span>
+      </nav>
+
+      <div class="detail">
+        <section class="main" aria-label="Issue content">
+          @if (editing() === 'title') {
+            <form class="inline-editor" (ngSubmit)="saveTitle()">
+              <input [formControl]="titleControl" aria-label="Issue title" />
+              @if (titleControl.touched && titleControl.invalid) {
+                <p class="field-error">Title must be 1 to 255 characters.</p>
+              }
+              <div class="editor-actions title-editor-actions">
+                <button
+                  type="submit"
+                  aria-label="Save title"
+                  title="Save title"
+                  [disabled]="saving()"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="m5 12 4.5 4.5L19 7" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Cancel title edit"
+                  title="Cancel"
+                  (click)="cancelEdit()"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="m6 6 12 12M18 6 6 18" />
+                  </svg>
+                </button>
+              </div>
+            </form>
+          } @else {
+            <h1
+              class="issue-title"
+              [class.editable]="canEdit()"
+              [attr.tabindex]="canEdit() ? 0 : null"
+              [attr.title]="canEdit() ? 'Double-click to edit' : null"
+              (dblclick)="startEditTitle()"
+              (keydown.enter)="startEditTitle()"
+              (keydown.space)="startEditTitle(); $event.preventDefault()"
+            >
+              {{ current.title }}
+            </h1>
+          }
+
+          @if (fieldError(); as message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+          }
+
+          <details class="key-details" open>
+            <summary>
+              <span>Key details</span>
+              <svg class="details-chevron" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m4 6 4 4 4-4" />
+              </svg>
+            </summary>
+            <div class="key-details-content">
+              <section class="summary-section">
+                <h2>Summary</h2>
+                @if (editing() === 'summary') {
+                  <form class="inline-editor" (ngSubmit)="saveTitle()">
+                    <input [formControl]="titleControl" aria-label="Issue summary" />
+                    @if (titleControl.touched && titleControl.invalid) {
+                      <p class="field-error">Summary must be 1 to 255 characters.</p>
+                    }
+                    <div class="editor-actions">
+                      <button type="submit" [disabled]="saving()">Save</button>
+                      <button type="button" (click)="cancelEdit()">Cancel</button>
+                    </div>
+                  </form>
+                } @else {
+                  <p
+                    class="editable-value"
+                    [class.editable]="canEdit()"
+                    [attr.tabindex]="canEdit() ? 0 : null"
+                    [attr.title]="canEdit() ? 'Double-click to edit' : null"
+                    (dblclick)="startEditTitle('summary')"
+                    (keydown.enter)="startEditTitle('summary')"
+                    (keydown.space)="startEditTitle('summary'); $event.preventDefault()"
+                  >
+                    {{ current.title }}
+                  </p>
+                }
+              </section>
+
+              <section class="description-section">
+                <h2>Description</h2>
+                @if (editing() === 'description') {
+                  <form class="inline-editor" (ngSubmit)="saveDescription()">
+                    <textarea
+                      [formControl]="descriptionControl"
+                      aria-label="Issue description"
+                      rows="7"
+                    ></textarea>
+                    @if (descriptionControl.touched && descriptionControl.invalid) {
+                      <p class="field-error">Description must be at most 10,000 characters.</p>
+                    }
+                    <div class="editor-actions">
+                      <button type="submit" [disabled]="saving()">Save</button>
+                      <button type="button" (click)="cancelEdit()">Cancel</button>
+                    </div>
+                  </form>
+                } @else {
+                  <div
+                    class="description editable-value"
+                    [class.editable]="canEdit()"
+                    [attr.tabindex]="canEdit() ? 0 : null"
+                    [attr.title]="canEdit() ? 'Double-click to edit' : null"
+                    (dblclick)="startEditDescription()"
+                    (keydown.enter)="startEditDescription()"
+                    (keydown.space)="startEditDescription(); $event.preventDefault()"
+                  >
+                    {{ current.description || 'No description provided.' }}
+                  </div>
+                }
+              </section>
+            </div>
+          </details>
+
+          <section class="reporter-field" aria-label="Issue reporter">
+            <h2>Reporter</h2>
+            @if (reporter(); as issueReporter) {
+              <div class="reporter-info">
+                <span class="reporter-avatar" aria-hidden="true">
+                  {{ initials(issueReporter.name) }}
+                </span>
+                <span>{{ issueReporter.name }}</span>
+              </div>
+            } @else {
+              <span class="reporter-unavailable">Former member</span>
+            }
+          </section>
+
+          <details class="activity-details" open>
+            <summary>
+              <span>Activity</span>
+              <svg class="details-chevron" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m4 6 4 4 4-4" />
+              </svg>
+            </summary>
+            <div class="activity-content">
+              <app-comments
+                [projectId]="projectId"
+                [issueNumber]="current.number"
+                [canComment]="canWork()"
+                [canDeleteAny]="role() === 'admin'"
+              />
+            </div>
+          </details>
+        </section>
+
+        <aside class="side" aria-label="Issue properties">
+          <section class="status-section">
+            <label for="issue-status">Status</label>
+            <span class="status-select-wrapper">
+              <select
+                id="issue-status"
+                [value]="current.status"
+                [disabled]="!canWork() || statusSaving()"
+                (change)="changeStatus($event)"
+              >
+                @for (status of statusOptions(); track status) {
+                  <option [value]="status">{{ statusLabel(status) }}</option>
+                }
+              </select>
+            </span>
+            @if (statusSaving()) {
+              <span class="saving-status" aria-live="polite">Updating status…</span>
+            }
+          </section>
+
+          <details class="properties-details" open>
+            <summary>
+              <span>Details</span>
+              <svg class="details-chevron" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m4 6 4 4 4-4" />
+              </svg>
+            </summary>
+            <dl class="properties-list">
+              <dt>Assignee</dt>
+              <dd>
+                @if (canEdit()) {
+                  <div class="assignee-picker">
+                    @if (assignee(); as currentAssignee) {
+                      <span class="assignee-avatar" aria-hidden="true">
+                        {{ initials(currentAssignee.name) }}
+                      </span>
+                    }
+                    <input
+                      id="assignee-search"
+                      type="search"
+                      [formControl]="assigneeSearchControl"
+                      placeholder="Search"
+                      autocomplete="off"
+                      [disabled]="saving()"
+                    />
+                    @if (matchingAssignees().length > 0) {
+                      <ul class="assignee-suggestions" aria-label="Matching project members">
+                        @for (member of matchingAssignees(); track member.userId) {
+                          <li>
+                            <button
+                              type="button"
+                              [disabled]="saving()"
+                              (click)="selectAssignee(member)"
+                            >
+                              <span class="assignee-avatar" aria-hidden="true">
+                                {{ initials(member.name) }}
+                              </span>
+                              <span>{{ member.name }}</span>
+                            </button>
+                          </li>
+                        }
+                      </ul>
+                    } @else if (assigneeSearchHasNoMatches()) {
+                      <p class="assignee-no-results">No matching members.</p>
+                    }
+                  </div>
+                } @else if (assignee(); as currentAssignee) {
+                  <div class="assignee-current">
+                    <span class="assignee-avatar" aria-hidden="true">
+                      {{ initials(currentAssignee.name) }}
+                    </span>
+                    <span>{{ currentAssignee.name }}</span>
+                  </div>
+                } @else if (current.assigneeId) {
+                  <span class="assignee-unavailable">Former member</span>
+                } @else {
+                  <span class="assignee-unavailable">Unassigned</span>
+                }
+              </dd>
+              <dt>Parent issue / feature</dt>
+              <dd>Not available</dd>
+              <dt>Team</dt>
+              <dd>Not available</dd>
+              <dt>Due date</dt>
+              <dd>Not available</dd>
+            </dl>
+          </details>
+        </aside>
+      </div>
+    }
+  }
+}

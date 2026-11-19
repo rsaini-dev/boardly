@@ -1,0 +1,92 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @if (loadingProjects()) {
+    <p class="form-message" aria-live="polite">Loading projects…</p>
+  } @else if (projectError(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+    <button type="button" class="retry-button" (click)="loadProjects()">
+      Try again
+    </button>
+  } @else {
+    <label for="issue-project">Project</label>
+    <select
+      id="issue-project"
+      formControlName="projectId"
+      (change)="projectChanged($event)"
+    >
+      <option value="">Select a project</option>
+      @for (project of availableProjects(); track project.id) {
+        <option [value]="project.id">{{ project.name }} ({{ project.key }})</option>
+      }
+    </select>
+    @if (form.controls.projectId.touched && form.controls.projectId.invalid) {
+      <p class="field-error">Select a project.</p>
+    }
+    @if (availableProjects().length === 0) {
+      <p class="form-message">You need project member or admin access to create an issue.</p>
+    }
+
+    <label for="issue-title">Title</label>
+    <input id="issue-title" formControlName="title" maxlength="255" />
+    @if (form.controls.title.touched && form.controls.title.invalid) {
+      <p class="field-error">Title is required and must be at most 255 characters.</p>
+    }
+
+    <label for="issue-description">Description (optional)</label>
+    <textarea
+      id="issue-description"
+      formControlName="description"
+      rows="4"
+      maxlength="10000"
+    ></textarea>
+    @if (form.controls.description.touched && form.controls.description.invalid) {
+      <p class="field-error">Description must be at most 10,000 characters.</p>
+    }
+
+    <div class="form-row">
+      <div class="form-value">
+        <label for="issue-type">Type</label>
+        <select id="issue-type" formControlName="type">
+          @for (type of issueTypes; track type.value) {
+            <option [value]="type.value">{{ type.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-value">
+        <label for="issue-priority">Priority</label>
+        <select id="issue-priority" formControlName="priority">
+          @for (priority of priorities; track priority.value) {
+            <option [value]="priority.value">{{ priority.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <label for="issue-assignee">Assignee (optional)</label>
+    <select
+      id="issue-assignee"
+      formControlName="assigneeId"
+    >
+      <option value="">Unassigned</option>
+      @for (member of members(); track member.userId) {
+        <option [value]="member.userId">{{ member.name }}</option>
+      }
+    </select>
+    @if (loadingMembers()) {
+      <p class="form-message" aria-live="polite">Loading project members…</p>
+    }
+    @if (memberError(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    @if (submitError(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <div class="form-actions">
+      <button class="cancel-button" (click)="cancel()">Cancel</button>
+      <button type="submit" class="create-button" [disabled]="submitting() || loadingProjects()">
+        {{ submitting() ? 'Creating…' : 'Create feature' }}
+      </button>
+    </div>
+  }
+</form>

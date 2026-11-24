@@ -7,83 +7,169 @@
       Try again
     </button>
   } @else {
-    <label for="issue-project">Project</label>
-    <select
-      id="issue-project"
-      formControlName="projectId"
-      (change)="projectChanged($event)"
-    >
-      <option value="">Select a project</option>
-      @for (project of availableProjects(); track project.id) {
-        <option [value]="project.id">{{ project.name }} ({{ project.key }})</option>
-      }
-    </select>
-    @if (form.controls.projectId.touched && form.controls.projectId.invalid) {
-      <p class="field-error">Select a project.</p>
-    }
-    @if (availableProjects().length === 0) {
-      <p class="form-message">You need project member or admin access to create an issue.</p>
-    }
-
-    <label for="issue-title">Title</label>
-    <input id="issue-title" formControlName="title" maxlength="255" />
-    @if (form.controls.title.touched && form.controls.title.invalid) {
-      <p class="field-error">Title is required and must be at most 255 characters.</p>
-    }
-
-    <label for="issue-description">Description (optional)</label>
-    <textarea
-      id="issue-description"
-      formControlName="description"
-      rows="4"
-      maxlength="10000"
-    ></textarea>
-    @if (form.controls.description.touched && form.controls.description.invalid) {
-      <p class="field-error">Description must be at most 10,000 characters.</p>
-    }
-
-    <div class="form-row">
-      <div class="form-value">
-        <label for="issue-type">Type</label>
-        <select id="issue-type" formControlName="type">
-          @for (type of issueTypes; track type.value) {
-            <option [value]="type.value">{{ type.label }}</option>
-          }
-        </select>
+    <section class="issue-primary-fields" aria-label="Issue title and description">
+      <div class="field-group">
+        <label for="issue-title">Title</label>
+        <input
+          id="issue-title"
+          formControlName="title"
+          maxlength="255"
+          placeholder="Summarize the feature, bug, or task..."
+        />
+        @if (form.controls.title.touched && form.controls.title.invalid) {
+          <p class="field-error">Title is required and must be at most 255 characters.</p>
+        }
       </div>
-      <div class="form-value">
+
+      <div class="field-group">
+        <label for="issue-description">Description (optional)</label>
+        <textarea
+          id="issue-description"
+          formControlName="description"
+          rows="7"
+          maxlength="10000"
+          placeholder="Add acceptance criteria, steps to reproduce, or implementation context..."
+        ></textarea>
+        @if (form.controls.description.touched && form.controls.description.invalid) {
+          <p class="field-error">Description must be at most 10,000 characters.</p>
+        }
+      </div>
+    </section>
+
+    <section class="issue-detail-fields" aria-label="Issue details">
+      <div class="field-group">
+        <label for="issue-project">Project</label>
+        <div class="select-wrapper">
+          <select
+            id="issue-project"
+            formControlName="projectId"
+            (change)="projectChanged($event)"
+          >
+            <option value="">Select a project</option>
+            @for (project of availableProjects(); track project.id) {
+              <option [value]="project.id">{{ project.name }} ({{ project.key }})</option>
+            }
+          </select>
+        </div>
+        @if (form.controls.projectId.touched && form.controls.projectId.invalid) {
+          <p class="field-error">Select a project.</p>
+        }
+        @if (availableProjects().length === 0) {
+          <p class="form-message">You need project member or admin access to create an issue.</p>
+        }
+      </div>
+
+      <div class="field-group">
+        <label id="issue-type-label">Type</label>
+        <div class="type-picker" [class.is-open]="typeMenuOpen()">
+          <button
+            type="button"
+            class="type-picker-trigger"
+            aria-labelledby="issue-type-label"
+            aria-haspopup="listbox"
+            [attr.aria-expanded]="typeMenuOpen()"
+            (click)="toggleTypeMenu()"
+          >
+            @switch (selectedIssueType()) {
+              @case ('story') {
+                <span class="type-icon feature-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20"><path d="m10 2 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.2l5-.7L10 2Z" /></svg>
+                </span>
+              }
+              @case ('bug') {
+                <span class="type-icon bug-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" /><path d="M10 6v5m0 3h.01" /></svg>
+                </span>
+              }
+              @default {
+                <span class="type-icon task-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-8" /></svg>
+                </span>
+              }
+            }
+            <span>{{ selectedIssueTypeLabel() }}</span>
+            <svg class="type-chevron" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="m5 7.5 5 5 5-5" />
+            </svg>
+          </button>
+          @if (typeMenuOpen()) {
+            <ul class="type-picker-options" role="listbox" aria-labelledby="issue-type-label">
+              @for (type of issueTypes; track type.value) {
+                <li role="presentation">
+                  <button
+                    type="button"
+                    role="option"
+                    [attr.aria-selected]="selectedIssueType() === type.value"
+                    [class.is-selected]="selectedIssueType() === type.value"
+                    (click)="selectIssueType(type.value)"
+                  >
+                    @switch (type.value) {
+                      @case ('story') {
+                        <span class="type-icon feature-icon" aria-hidden="true">
+                          <svg viewBox="0 0 20 20"><path d="m10 2 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.2l5-.7L10 2Z" /></svg>
+                        </span>
+                      }
+                      @case ('bug') {
+                        <span class="type-icon bug-icon" aria-hidden="true">
+                          <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" /><path d="M10 6v5m0 3h.01" /></svg>
+                        </span>
+                      }
+                      @default {
+                        <span class="type-icon task-icon" aria-hidden="true">
+                          <svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-8" /></svg>
+                        </span>
+                      }
+                    }
+                    <span>{{ type.label }}</span>
+                    @if (selectedIssueType() === type.value) {
+                      <span class="type-selected-check" aria-hidden="true">✓</span>
+                    }
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+
+      <div class="field-group">
         <label for="issue-priority">Priority</label>
-        <select id="issue-priority" formControlName="priority">
-          @for (priority of priorities; track priority.value) {
-            <option [value]="priority.value">{{ priority.label }}</option>
-          }
-        </select>
+        <div class="select-wrapper">
+          <select id="issue-priority" formControlName="priority">
+            @for (priority of priorities; track priority.value) {
+              <option [value]="priority.value">
+                {{ priority.label }} · {{ priority.value | titlecase }}
+              </option>
+            }
+          </select>
+        </div>
       </div>
-    </div>
 
-    <label for="issue-assignee">Assignee (optional)</label>
-    <select
-      id="issue-assignee"
-      formControlName="assigneeId"
-    >
-      <option value="">Unassigned</option>
-      @for (member of members(); track member.userId) {
-        <option [value]="member.userId">{{ member.name }}</option>
-      }
-    </select>
-    @if (loadingMembers()) {
-      <p class="form-message" aria-live="polite">Loading project members…</p>
-    }
-    @if (memberError(); as message) {
-      <p class="form-error" role="alert">{{ message }}</p>
-    }
+      <div class="field-group">
+        <label for="issue-assignee">Assignee (optional)</label>
+        <div class="select-wrapper">
+          <select id="issue-assignee" formControlName="assigneeId">
+            <option value="">Unassigned</option>
+            @for (member of members(); track member.userId) {
+              <option [value]="member.userId">{{ member.name }}</option>
+            }
+          </select>
+        </div>
+        @if (loadingMembers()) {
+          <p class="form-message" aria-live="polite">Loading project members…</p>
+        }
+        @if (memberError(); as message) {
+          <p class="form-error" role="alert">{{ message }}</p>
+        }
+      </div>
+    </section>
 
     @if (submitError(); as message) {
       <p class="form-error" role="alert">{{ message }}</p>
     }
 
     <div class="form-actions">
-      <button class="cancel-button" (click)="cancel()">Cancel</button>
+      <button type="button" class="cancel-button" (click)="cancel()">Cancel</button>
       <button type="submit" class="create-button" [disabled]="submitting() || loadingProjects()">
         {{ submitting() ? 'Creating…' : 'Create feature' }}
       </button>

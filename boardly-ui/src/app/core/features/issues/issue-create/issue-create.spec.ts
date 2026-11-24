@@ -88,6 +88,31 @@ describe('IssueCreate', () => {
   it('loads project choices and only includes projects where the user can create issues', () => {
     expect(component.availableProjects()).toEqual([project]);
     expect(fixture.nativeElement.querySelector('#issue-project')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('.issue-primary-fields #issue-title'),
+    ).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('.issue-primary-fields #issue-description'),
+    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.issue-detail-fields')).not.toBeNull();
+  });
+
+  it('shows icons in the type picker and updates the reactive form on selection', () => {
+    fixture.nativeElement.querySelector('.type-picker-trigger').click();
+    fixture.detectChanges();
+
+    const options: NodeListOf<HTMLButtonElement> =
+      fixture.nativeElement.querySelectorAll('.type-picker-options [role="option"]');
+    expect(options).toHaveLength(3);
+    expect(options[0].querySelector('.type-icon')).not.toBeNull();
+    options[1].click();
+    fixture.detectChanges();
+
+    expect(component.form.controls.type.value).toBe('bug');
+    expect(component.typeMenuOpen()).toBe(false);
+    expect(fixture.nativeElement.querySelector('.type-picker-trigger').textContent).toContain(
+      'Bug',
+    );
   });
 
   it('creates an issue with the reactive form and navigates to it', () => {

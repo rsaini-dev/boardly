@@ -201,7 +201,10 @@
               <dt>Assignee</dt>
               <dd>
                 @if (canEdit()) {
-                  <div class="assignee-picker">
+                  <div
+                    class="assignee-picker"
+                    (focusout)="onAssigneePickerFocusOut($event)"
+                  >
                     @if (assignee(); as currentAssignee) {
                       <span class="assignee-avatar" aria-hidden="true">
                         {{ initials(currentAssignee.name) }}

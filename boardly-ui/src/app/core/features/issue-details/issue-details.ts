@@ -253,6 +253,20 @@ export class IssueDetails {
     this.saveField({ assigneeId: member.userId });
   }
 
+  onAssigneePickerFocusOut(event: FocusEvent): void {
+    const picker = event.currentTarget;
+    const nextTarget = event.relatedTarget;
+    if (
+      picker instanceof HTMLElement &&
+      nextTarget instanceof Node &&
+      picker.contains(nextTarget)
+    ) {
+      return;
+    }
+
+    this.assigneeSearchControl.setValue(this.assignee()?.name ?? '');
+  }
+
   startEditTitle(field: 'title' | 'summary' = 'title'): void {
     const issue = this.issue();
     if (!issue || !this.canEdit()) return;

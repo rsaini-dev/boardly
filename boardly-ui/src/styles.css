@@ -234,6 +234,11 @@ app-board-page .member-filter:focus-visible {
   outline-offset: 2px;
 }
 
+app-board-page .unassigned-filter {
+  font-size: 0.6rem;
+  letter-spacing: -0.03em;
+}
+
 app-board-page .member-more {
   position: relative;
   flex: 0 0 auto;

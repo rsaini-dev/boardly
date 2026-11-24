@@ -262,6 +262,35 @@ describe('IssueDetails', () => {
     expect(suggestions[1].textContent).toContain('Taylor Reed');
   });
 
+  it('restores the current assignee when focus leaves the picker', () => {
+    const search: HTMLInputElement =
+      fixture.nativeElement.querySelector('#assignee-search');
+    const outside = fixture.nativeElement.querySelector('.main');
+    component.assigneeSearchControl.setValue('Taylor');
+    search.dispatchEvent(
+      new FocusEvent('focusout', { bubbles: true, relatedTarget: outside }),
+    );
+
+    expect(component.assigneeSearchControl.value).toBe('Sam Lee');
+  });
+
+  it('keeps the search when focus moves to an assignee suggestion', () => {
+    const search: HTMLInputElement =
+      fixture.nativeElement.querySelector('#assignee-search');
+    component.assigneeSearchControl.setValue('Taylor');
+    fixture.detectChanges();
+    const suggestion: HTMLButtonElement =
+      fixture.nativeElement.querySelector('.assignee-suggestions button');
+    search.dispatchEvent(
+      new FocusEvent('focusout', {
+        bubbles: true,
+        relatedTarget: suggestion,
+      }),
+    );
+
+    expect(component.assigneeSearchControl.value).toBe('Taylor');
+  });
+
   it('updates the issue assignee when a suggested member is selected', () => {
     component.selectAssignee(members[1]);
 

@@ -1,7 +1,16 @@
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { UpperCasePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  HostListener,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -39,6 +48,7 @@ export class BoardPage {
   private readonly issuesService = inject(IssuesService);
   private readonly memberService = inject(MemberService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly projectId = this.route.snapshot.paramMap.get('projectId')!;
   readonly breadcrumbs = BOARD_BREADCRUMBS;
@@ -57,15 +67,20 @@ export class BoardPage {
   // The board is DERIVED from one list. Moving a card means changing that issue's
   // status, and the columns recompute. No per-column arrays to keep in sync.
   readonly selectedMemberIds = signal<ReadonlySet<string>>(new Set());
+  readonly unassignedSelected = signal(false);
   readonly visibleMembers = computed(() => this.members().slice(0, 7));
   readonly hiddenMemberCount = computed(() =>
     Math.max(0, this.members().length - this.visibleMembers().length),
   );
   readonly filteredIssues = computed(() => {
     const selectedIds = this.selectedMemberIds();
-    if (selectedIds.size === 0) return this.issues();
+    const includeUnassigned = this.unassignedSelected();
+    if (selectedIds.size === 0 && !includeUnassigned) return this.issues();
     return this.issues().filter(
-      (issue) => issue.assigneeId !== null && selectedIds.has(issue.assigneeId),
+      (issue) =>
+        issue.assigneeId === null
+          ? includeUnassigned
+          : selectedIds.has(issue.assigneeId),
     );
   });
   readonly columns = computed(() => groupIssuesByStatus(this.filteredIssues()));
@@ -130,6 +145,25 @@ export class BoardPage {
       else updatedIds.add(userId);
       return updatedIds;
     });
+  }
+
+  toggleUnassignedFilter(): void {
+    this.unassignedSelected.update((selected) => !selected);
+  }
+
+  @HostListener('document:click', ['$event'])
+  closeMemberListOnOutsideClick(event: MouseEvent): void {
+    const memberMore = this.elementRef.nativeElement.querySelector<HTMLDetailsElement>(
+      '.member-more',
+    );
+    if (
+      !memberMore?.open ||
+      (event.target instanceof Node && memberMore.contains(event.target))
+    ) {
+      return;
+    }
+
+    memberMore.open = false;
   }
 
   isBlocked(status: string): boolean {

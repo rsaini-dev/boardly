@@ -1,5 +1,6 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TitleCasePipe } from '@angular/common';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize, Subscription } from 'rxjs';
@@ -25,7 +26,7 @@ const ISSUE_TYPES: ReadonlyArray<{ value: IssueType; label: string }> = [
 
 @Component({
   selector: 'app-issue-create',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, TitleCasePipe],
   templateUrl: './issue-create.html',
   styleUrl: './issue-create.css',
 })
@@ -47,6 +48,16 @@ export class IssueCreate {
     priority: ['medium' as IssuePriority, Validators.required],
     assigneeId: [''],
   });
+  readonly selectedIssueType = toSignal(
+    this.form.controls.type.valueChanges,
+    { initialValue: this.form.controls.type.value },
+  );
+  readonly selectedIssueTypeLabel = computed(
+    () =>
+      ISSUE_TYPES.find((type) => type.value === this.selectedIssueType())?.label ??
+      'Task',
+  );
+  readonly typeMenuOpen = signal(false);
   readonly projects = signal<Project[]>([]);
   readonly members = signal<ProjectMember[]>([]);
   readonly loadingProjects = signal(false);
@@ -102,6 +113,15 @@ export class IssueCreate {
         next: (members) => this.members.set(members),
         error: (err: unknown) => this.memberError.set(apiErrorMessage(err)),
       });
+  }
+
+  toggleTypeMenu(): void {
+    this.typeMenuOpen.update((open) => !open);
+  }
+
+  selectIssueType(type: IssueType): void {
+    this.form.controls.type.setValue(type);
+    this.typeMenuOpen.set(false);
   }
 
   submit(): void {

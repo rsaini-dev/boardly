@@ -147,6 +147,30 @@ describe('BoardPage', () => {
     ]);
   });
 
+  it('filters unassigned issues and combines the filter with selected members', () => {
+    const aliceIssue = { ...createIssue(1), assigneeId: 'alice-id' };
+    const unassignedIssue = createIssue(2);
+    component.issues.set([aliceIssue, unassignedIssue]);
+    component.members.set([
+      {
+        userId: 'alice-id',
+        name: 'Alice Admin',
+        email: 'alice@example.com',
+        role: 'admin',
+      },
+    ]);
+    fixture.detectChanges();
+
+    component.toggleUnassignedFilter();
+    expect(component.filteredIssues()).toEqual([unassignedIssue]);
+
+    component.toggleMemberFilter('alice-id');
+    expect(component.filteredIssues()).toEqual([aliceIssue, unassignedIssue]);
+
+    component.toggleUnassignedFilter();
+    expect(component.filteredIssues()).toEqual([aliceIssue]);
+  });
+
   it('shows seven member avatars and lists every member in More', () => {
     component.members.set(
       Array.from({ length: 9 }, (_, index) => ({
@@ -160,7 +184,9 @@ describe('BoardPage', () => {
 
     expect(component.visibleMembers()).toHaveLength(7);
     expect(component.hiddenMemberCount()).toBe(2);
-    expect(fixture.nativeElement.querySelectorAll('.member-filters .member-filter')).toHaveLength(7);
+    expect(
+      fixture.nativeElement.querySelectorAll('.member-filters .member-filter'),
+    ).toHaveLength(8);
     expect(fixture.nativeElement.querySelector('.member-more-button').textContent).toContain(
       'More +2',
     );
@@ -173,6 +199,26 @@ describe('BoardPage', () => {
 
     fixture.nativeElement.querySelector('.member-list-item').click();
     expect(component.selectedMemberIds().has('user-1')).toBe(true);
+    expect(more.open).toBe(true);
+  });
+
+  it('closes the More member panel when clicking outside it', () => {
+    component.members.set(
+      Array.from({ length: 9 }, (_, index) => ({
+        userId: `user-${index + 1}`,
+        name: `Member ${index + 1}`,
+        email: `member${index + 1}@example.com`,
+        role: 'member' as const,
+      })),
+    );
+    fixture.detectChanges();
+
+    const more: HTMLDetailsElement =
+      fixture.nativeElement.querySelector('.member-more');
+    more.open = true;
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(more.open).toBe(false);
   });
 
   it('reloads the board when another user has already moved an issue', () => {

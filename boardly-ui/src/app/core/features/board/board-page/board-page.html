@@ -46,6 +46,17 @@
         </label>
         <div class="member-controls">
           <div class="member-filters" role="group" aria-label="Filter issues by assignee">
+            <button
+              type="button"
+              class="member-filter unassigned-filter"
+              [class.active]="unassignedSelected()"
+              aria-label="Filter unassigned issues"
+              title="Unassigned"
+              [attr.aria-pressed]="unassignedSelected()"
+              (click)="toggleUnassignedFilter()"
+            >
+              Un
+            </button>
             @for (member of visibleMembers(); track member.userId) {
               <button
                 type="button"

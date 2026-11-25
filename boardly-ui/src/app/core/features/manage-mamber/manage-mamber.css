@@ -1,0 +1,434 @@
+.management-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.page-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.back-button {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: #334155;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.back-button svg {
+  display: block;
+  width: 1.15rem;
+  height: 1.15rem;
+  justify-self: center;
+  align-self: center;
+  margin: 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.back-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.management-header,
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.management-header {
+  margin-bottom: 1.25rem;
+}
+
+.management-header h1,
+.section-heading h2 {
+  margin: 0;
+}
+
+.eyebrow {
+  margin: 0 0 0.25rem;
+  color: #64748b;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.project-key {
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.project-selector {
+  display: grid;
+  gap: 0.35rem;
+  min-width: min(18rem, 45%);
+  color: #475569;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.project-selector select,
+.member-actions select {
+  min-height: 2.4rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+}
+
+.management-status,
+.management-message,
+.empty-members {
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #475569;
+}
+
+.management-message h1,
+.management-message p {
+  margin-top: 0;
+}
+
+.management-message a {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.operation-error {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.overview-grid,
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.overview-card,
+.chart-card,
+.member-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.8rem;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(15 23 42 / 5%);
+}
+
+.overview-card {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1rem 1.15rem;
+}
+
+.overview-card span {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.overview-card strong {
+  color: #0f172a;
+  font-size: 1.8rem;
+}
+
+.chart-card {
+  padding: 1.1rem;
+}
+
+.section-heading {
+  margin-bottom: 1rem;
+}
+
+.section-heading h2 {
+  color: #0f172a;
+  font-size: 1.05rem;
+}
+
+.section-heading p {
+  margin: 0.25rem 0 0;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.section-heading > strong {
+  color: #0f172a;
+  font-size: 1.4rem;
+}
+
+.chart-bar {
+  display: flex;
+  height: 0.85rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.chart-segment {
+  min-width: 0;
+  transition: width 180ms ease;
+}
+
+.role-admin {
+  background: #2563eb;
+}
+
+.role-member {
+  background: #10b981;
+}
+
+.role-viewer {
+  background: #f59e0b;
+}
+
+.issue-task {
+  background: #3b82f6;
+}
+
+.issue-bug {
+  background: #ef4444;
+}
+
+.issue-story {
+  background: #8b5cf6;
+}
+
+.chart-legend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chart-legend li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.35rem;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.chart-legend strong {
+  color: #1f2937;
+}
+
+.legend-marker {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+}
+
+.members-section {
+  margin-top: 1.75rem;
+}
+
+.members-heading {
+  margin-bottom: 0.85rem;
+}
+
+.member-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.85rem;
+}
+
+.member-card {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1rem;
+}
+
+.member-card-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.member-avatar {
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.member-identity {
+  min-width: 0;
+}
+
+.member-identity h3 {
+  overflow: hidden;
+  margin: 0;
+  color: #0f172a;
+  font-size: 0.95rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-identity p {
+  overflow: hidden;
+  margin: 0.2rem 0 0;
+  color: #64748b;
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.assigned-issues {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.assigned-issues strong {
+  color: #1f2937;
+  font-size: 1rem;
+}
+
+.member-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.member-actions select {
+  flex: 1;
+}
+
+.remove-member-button {
+  display: grid;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #fecaca;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #b91c1c;
+  cursor: pointer;
+  line-height: 0;
+  text-align: center;
+}
+
+.remove-member-button:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+.remove-member-button:disabled,
+.member-actions select:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.remove-member-button svg {
+  display: block;
+  width: 1.1rem;
+  height: 1.1rem;
+  justify-self: center;
+  align-self: center;
+  margin: 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.owner-note {
+  display: block;
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:host-context(html[data-theme='dark']) .management-message,
+:host-context(html[data-theme='dark']) .management-status,
+:host-context(html[data-theme='dark']) .overview-card,
+:host-context(html[data-theme='dark']) .chart-card,
+:host-context(html[data-theme='dark']) .member-card {
+  border-color: #334155;
+  background: #1f2937;
+  color: #cbd5e1;
+}
+
+:host-context(html[data-theme='dark']) .overview-card strong,
+:host-context(html[data-theme='dark']) .section-heading h2,
+:host-context(html[data-theme='dark']) .section-heading > strong,
+:host-context(html[data-theme='dark']) .member-identity h3,
+:host-context(html[data-theme='dark']) .assigned-issues strong,
+:host-context(html[data-theme='dark']) .chart-legend strong {
+  color: #f8fafc;
+}
+
+:host-context(html[data-theme='dark']) .project-selector,
+:host-context(html[data-theme='dark']) .member-identity p,
+:host-context(html[data-theme='dark']) .owner-note {
+  color: #cbd5e1;
+}
+
+:host-context(html[data-theme='dark']) .project-selector select,
+:host-context(html[data-theme='dark']) .member-actions select,
+:host-context(html[data-theme='dark']) .remove-member-button,
+:host-context(html[data-theme='dark']) .back-button {
+  border-color: #475569;
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+@media (max-width: 650px) {
+  .management-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .project-selector {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .overview-grid,
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+}

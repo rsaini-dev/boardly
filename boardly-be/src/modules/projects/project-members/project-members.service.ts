@@ -14,6 +14,7 @@ import { AddMemberDto } from '../dto/add-member.dto';
 import { UpdateMemberRoleDto } from '../dto/update-member.dto';
 import { DataSource } from 'typeorm';
 import { Issue } from '../../issues/issue.entity';
+import { IssueType } from '../../issues/issues.enum';
 
 @Injectable()
 export class ProjectMembersService {
@@ -132,13 +133,32 @@ export class ProjectMembersService {
   }
 
   async summary(projectId: string) {
-    const rows = await this.membersRepo
-      .createQueryBuilder('pm')
-      .select('pm.role', 'role')
-      .addSelect('COUNT(*)', 'count')
-      .where('pm.projectId = :projectId', { projectId })
-      .groupBy('pm.role')
-      .getRawMany<{ role: ProjectRole; count: string }>();
+    const [memberRows, issueTypeRows, assignedIssueRows] = await Promise.all([
+      this.membersRepo
+        .createQueryBuilder('pm')
+        .select('pm.role', 'role')
+        .addSelect('COUNT(*)', 'count')
+        .where('pm.projectId = :projectId', { projectId })
+        .groupBy('pm.role')
+        .getRawMany<{ role: ProjectRole; count: string }>(),
+      this.dataSource
+        .getRepository(Issue)
+        .createQueryBuilder('issue')
+        .select('issue.type', 'type')
+        .addSelect('COUNT(*)', 'count')
+        .where('issue.projectId = :projectId', { projectId })
+        .groupBy('issue.type')
+        .getRawMany<{ type: IssueType; count: string }>(),
+      this.dataSource
+        .getRepository(Issue)
+        .createQueryBuilder('issue')
+        .select('issue.assigneeId', 'userId')
+        .addSelect('COUNT(*)', 'count')
+        .where('issue.projectId = :projectId', { projectId })
+        .andWhere('issue.assigneeId IS NOT NULL')
+        .groupBy('issue.assigneeId')
+        .getRawMany<{ userId: string; count: string }>(),
+    ]);
 
     // Start every role at 0, because GROUP BY only returns roles that have rows
     const counts: Record<ProjectRole, number> = {
@@ -148,10 +168,22 @@ export class ProjectMembersService {
     };
 
     let total = 0;
-    for (const row of rows) {
+    for (const row of memberRows) {
       const count = Number(row.count); // Postgres returns COUNT as a string
       counts[row.role] = count;
       total += count;
+    }
+
+    const issueCounts: Record<IssueType, number> = {
+      [IssueType.TASK]: 0,
+      [IssueType.BUG]: 0,
+      [IssueType.STORY]: 0,
+    };
+    let totalIssues = 0;
+    for (const row of issueTypeRows) {
+      const count = Number(row.count);
+      issueCounts[row.type] = count;
+      totalIssues += count;
     }
 
     return {
@@ -159,6 +191,16 @@ export class ProjectMembersService {
       admin: counts[ProjectRole.ADMIN],
       member: counts[ProjectRole.MEMBER],
       viewer: counts[ProjectRole.VIEWER],
+      issues: {
+        total: totalIssues,
+        task: issueCounts[IssueType.TASK],
+        bug: issueCounts[IssueType.BUG],
+        story: issueCounts[IssueType.STORY],
+      },
+      assignedIssueCounts: assignedIssueRows.map((row) => ({
+        userId: row.userId,
+        count: Number(row.count),
+      })),
     };
   }
 

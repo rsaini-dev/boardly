@@ -14,7 +14,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
-import { finalize, forkJoin } from 'rxjs';
+import { Subject, debounceTime, finalize, forkJoin } from 'rxjs';
 import { apiErrorMessage } from '../../../api-error';
 import { ProjectsService } from '../../../services/project.service';
 import { IssuesService } from '../../../services/issue.service';
@@ -49,6 +49,7 @@ export class BoardPage {
   private readonly memberService = inject(MemberService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly issueSearchChanges = new Subject<string>();
 
   readonly projectId = this.route.snapshot.paramMap.get('projectId')!;
   readonly breadcrumbs = BOARD_BREADCRUMBS;
@@ -63,6 +64,8 @@ export class BoardPage {
   readonly moveError = signal<string | null>(null);
   readonly pendingIds = signal<ReadonlySet<string>>(new Set());
   readonly dragging = signal<Issue | null>(null);
+  readonly issueSearchText = signal('');
+  readonly debouncedIssueSearch = signal('');
 
   // The board is DERIVED from one list. Moving a card means changing that issue's
   // status, and the columns recompute. No per-column arrays to keep in sync.
@@ -75,13 +78,21 @@ export class BoardPage {
   readonly filteredIssues = computed(() => {
     const selectedIds = this.selectedMemberIds();
     const includeUnassigned = this.unassignedSelected();
-    if (selectedIds.size === 0 && !includeUnassigned) return this.issues();
-    return this.issues().filter(
-      (issue) =>
-        issue.assigneeId === null
+    const hasAssigneeFilter = selectedIds.size > 0 || includeUnassigned;
+    const query = this.debouncedIssueSearch().trim().toLocaleLowerCase();
+
+    return this.issues().filter((issue) => {
+      const matchesAssignee =
+        !hasAssigneeFilter ||
+        (issue.assigneeId === null
           ? includeUnassigned
-          : selectedIds.has(issue.assigneeId),
-    );
+          : selectedIds.has(issue.assigneeId));
+      const matchesSearch =
+        !query ||
+        issue.title.toLocaleLowerCase().includes(query) ||
+        issue.key.toLocaleLowerCase().includes(query);
+      return matchesAssignee && matchesSearch;
+    });
   });
   readonly columns = computed(() => groupIssuesByStatus(this.filteredIssues()));
   readonly memberNames = computed(
@@ -90,6 +101,9 @@ export class BoardPage {
   readonly canMove = computed(() => this.project()?.role !== 'viewer');
 
   ngOnInit(): void {
+    this.issueSearchChanges
+      .pipe(debounceTime(250), takeUntilDestroyed(this.destroyRef))
+      .subscribe((query) => this.debouncedIssueSearch.set(query));
     this.load();
   }
 
@@ -145,6 +159,13 @@ export class BoardPage {
       else updatedIds.add(userId);
       return updatedIds;
     });
+  }
+
+  searchIssues(event: Event): void {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement)) return;
+    this.issueSearchText.set(target.value);
+    this.issueSearchChanges.next(target.value);
   }
 
   toggleUnassignedFilter(): void {

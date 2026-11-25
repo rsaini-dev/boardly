@@ -76,34 +76,6 @@
               </svg>
             </summary>
             <div class="key-details-content">
-              <section class="summary-section">
-                <h2>Summary</h2>
-                @if (editing() === 'summary') {
-                  <form class="inline-editor" (ngSubmit)="saveTitle()">
-                    <input [formControl]="titleControl" aria-label="Issue summary" />
-                    @if (titleControl.touched && titleControl.invalid) {
-                      <p class="field-error">Summary must be 1 to 255 characters.</p>
-                    }
-                    <div class="editor-actions">
-                      <button type="submit" [disabled]="saving()">Save</button>
-                      <button type="button" (click)="cancelEdit()">Cancel</button>
-                    </div>
-                  </form>
-                } @else {
-                  <p
-                    class="editable-value"
-                    [class.editable]="canEdit()"
-                    [attr.tabindex]="canEdit() ? 0 : null"
-                    [attr.title]="canEdit() ? 'Double-click to edit' : null"
-                    (dblclick)="startEditTitle('summary')"
-                    (keydown.enter)="startEditTitle('summary')"
-                    (keydown.space)="startEditTitle('summary'); $event.preventDefault()"
-                  >
-                    {{ current.title }}
-                  </p>
-                }
-              </section>
-
               <section class="description-section">
                 <h2>Description</h2>
                 @if (editing() === 'description') {
@@ -201,10 +173,7 @@
               <dt>Assignee</dt>
               <dd>
                 @if (canEdit()) {
-                  <div
-                    class="assignee-picker"
-                    (focusout)="onAssigneePickerFocusOut($event)"
-                  >
+                  <div class="assignee-picker" (focusout)="onAssigneePickerFocusOut($event)">
                     @if (assignee(); as currentAssignee) {
                       <span class="assignee-avatar" aria-hidden="true">
                         {{ initials(currentAssignee.name) }}
@@ -252,12 +221,6 @@
                   <span class="assignee-unavailable">Unassigned</span>
                 }
               </dd>
-              <dt>Parent issue / feature</dt>
-              <dd>Not available</dd>
-              <dt>Team</dt>
-              <dd>Not available</dd>
-              <dt>Due date</dt>
-              <dd>Not available</dd>
             </dl>
           </details>
         </aside>

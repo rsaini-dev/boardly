@@ -42,7 +42,13 @@
             <circle cx="10.8" cy="10.8" r="6.8" />
             <path d="m16 16 4.5 4.5" />
           </svg>
-          <input type="search" placeholder="Search issues" />
+          <input
+            type="search"
+            placeholder="Search issues"
+            autocomplete="off"
+            [value]="issueSearchText()"
+            (input)="searchIssues($event)"
+          />
         </label>
         <div class="member-controls">
           <div class="member-filters" role="group" aria-label="Filter issues by assignee">
@@ -152,7 +158,26 @@
                     <strong>{{ issue.title }}</strong>
                     <span class="assignee">{{ assigneeName(issue) }}</span>
                     <div class="meta">
-                      <span class="chip type-{{ issue.type }}">{{ issue.type | uppercase }}</span>
+                      <span class="chip type-{{ issue.type }}">
+                        @switch (issue.type) {
+                          @case ('story') {
+                            <span class="type-icon feature-icon" aria-hidden="true">
+                              <svg viewBox="0 0 20 20"><path d="m10 2 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.2l5-.7L10 2Z" /></svg>
+                            </span>
+                          }
+                          @case ('bug') {
+                            <span class="type-icon bug-icon" aria-hidden="true">
+                              <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" /><path d="M10 6v5m0 3h.01" /></svg>
+                            </span>
+                          }
+                          @default {
+                            <span class="type-icon task-icon" aria-hidden="true">
+                              <svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-8" /></svg>
+                            </span>
+                          }
+                        }
+                        {{ issue.type | uppercase }}
+                      </span>
                       <span class="chip priority-{{ issue.priority }}">
                         {{ priorityLabels[issue.priority] }}
                       </span>

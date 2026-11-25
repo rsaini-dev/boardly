@@ -23,6 +23,11 @@ export class IssuesService {
     return this.http.get<Page<Issue>>(this.url(projectId), { params });
   }
 
+  search(projectId: string, query: string, limit = 5): Observable<Page<Issue>> {
+    const params = new HttpParams().set('q', query).set('limit', limit);
+    return this.http.get<Page<Issue>>(this.url(projectId), { params });
+  }
+
   create(projectId: string, body: CreateIssueRequest): Observable<Issue> {
     return this.http.post<Issue>(this.url(projectId), body);
   }

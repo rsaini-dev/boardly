@@ -1,9 +1,13 @@
 import { WritableSignal, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AuthUser } from '../../../core/auth.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserMenu } from './user-menu';
+
+@Component({ template: '' })
+class ProfileRouteStub {}
 
 describe('UserMenu', () => {
   let fixture: ComponentFixture<UserMenu>;
@@ -18,7 +22,7 @@ describe('UserMenu', () => {
     await TestBed.configureTestingModule({
       imports: [UserMenu],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'profile', component: ProfileRouteStub }]),
         {
           provide: AuthService,
           useValue: { isLoggedIn, user, logout: () => undefined },
@@ -43,14 +47,12 @@ describe('UserMenu', () => {
     user.set(null);
     fixture.detectChanges();
 
-    const avatar: HTMLElement =
-      fixture.nativeElement.querySelector('.profile-button');
+    const avatar: HTMLElement = fixture.nativeElement.querySelector('.profile-button');
     expect(avatar.textContent?.trim()).toBe('?');
   });
 
   it('closes the menu when clicking outside it', () => {
-    const avatar: HTMLButtonElement =
-      fixture.nativeElement.querySelector('.profile-button');
+    const avatar: HTMLButtonElement = fixture.nativeElement.querySelector('.profile-button');
     avatar.click();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.menu-panel')).not.toBeNull();
@@ -62,27 +64,39 @@ describe('UserMenu', () => {
   });
 
   it('keeps the menu open when clicking inside it', () => {
-    const avatar: HTMLButtonElement =
-      fixture.nativeElement.querySelector('.profile-button');
+    const avatar: HTMLButtonElement = fixture.nativeElement.querySelector('.profile-button');
     avatar.click();
     fixture.detectChanges();
 
     fixture.nativeElement
-      .querySelector('.menu-profile')
+      .querySelector('.menu-panel')
       .dispatchEvent(new MouseEvent('click', { bubbles: true }));
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.menu-panel')).not.toBeNull();
   });
 
-  it('shows a Manage members item with a people icon instead of Theme', () => {
-    const avatar: HTMLButtonElement =
-      fixture.nativeElement.querySelector('.profile-button');
+  it('links the profile menu item to the profile page and closes the menu', () => {
+    const avatar: HTMLButtonElement = fixture.nativeElement.querySelector('.profile-button');
     avatar.click();
     fixture.detectChanges();
 
-    const menuAction: HTMLAnchorElement =
-      fixture.nativeElement.querySelector('.menu-action');
+    const profileLink: HTMLAnchorElement = fixture.nativeElement.querySelector('.menu-profile');
+    expect(profileLink.getAttribute('href')).toBe('/profile');
+
+    profileLink.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.menu-panel')).toBeNull();
+  });
+
+  it('shows a Manage members item with a people icon instead of Theme', () => {
+    const avatar: HTMLButtonElement = fixture.nativeElement.querySelector('.profile-button');
+    avatar.click();
+    fixture.detectChanges();
+
+    const menuAction: HTMLAnchorElement = fixture.nativeElement.querySelector(
+      '.menu-action[href="/manage-members"]',
+    );
     expect(menuAction.textContent).toContain('Manage members');
     expect(menuAction.querySelector('svg')).not.toBeNull();
     expect(menuAction.getAttribute('href')).toBe('/manage-members');

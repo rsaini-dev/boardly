@@ -36,4 +36,17 @@ describe('IssuesService', () => {
       meta: { page: 1, limit: 5, total: 0, totalPages: 0 },
     });
   });
+
+  it('lists issues assigned to the signed-in user with pagination', () => {
+    service.listAssigned('project-id', 2).subscribe();
+
+    const request = httpTesting.expectOne(
+      `${environment.apiUrl}/projects/project-id/issues?assigneeId=me&page=2&limit=100`,
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      items: [],
+      meta: { page: 2, limit: 100, total: 0, totalPages: 0 },
+    });
+  });
 });

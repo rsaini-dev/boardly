@@ -1,0 +1,186 @@
+<div class="profile-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Account</p>
+      <h1>Your profile</h1>
+    </div>
+    <a class="back-link" routerLink="/projects">Back to projects</a>
+  </header>
+
+  @if (loading()) {
+    <p class="page-message" role="status">Loading your profile and assigned issues…</p>
+  } @else if (loadError(); as message) {
+    <section class="page-message error-message" role="alert">
+      <p>{{ message }}</p>
+      <button type="button" class="secondary-button" (click)="loadProfile()">Try again</button>
+    </section>
+  } @else if (profile(); as user) {
+    <section class="profile-card" aria-label="Profile details">
+      <div class="avatar" aria-hidden="true">{{ initials() }}</div>
+      <div class="profile-copy">
+        <p class="eyebrow">Personal information</p>
+        <h2>{{ user.name }}</h2>
+        <p>{{ user.email }}</p>
+        <small>Account ID: {{ user.id }}</small>
+      </div>
+      <button
+        type="button"
+        class="edit-button"
+        aria-label="Edit profile"
+        title="Edit profile"
+        [attr.aria-expanded]="editing()"
+        (click)="toggleEditing()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="m14 5 5 5M4 20l4.4-.9L19 8.5a2.1 2.1 0 0 0-3-3L5.4 16.1 4 20Z" />
+        </svg>
+      </button>
+    </section>
+
+    @if (editing()) {
+      <section class="edit-card" aria-label="Edit profile">
+        <div class="section-heading">
+          <div>
+            <h2>Edit profile</h2>
+            <p>Update your name or change your password.</p>
+          </div>
+          <button type="button" class="text-button" (click)="toggleEditing()">Cancel</button>
+        </div>
+
+        <form [formGroup]="nameForm" (ngSubmit)="saveName()" novalidate>
+          <h3>Name</h3>
+          <label for="profile-name">Display name</label>
+          <input id="profile-name" type="text" formControlName="name" autocomplete="name" />
+          @if (nameForm.controls.name.touched && nameForm.controls.name.invalid) {
+            <p class="field-error">Name must be between 2 and 100 characters.</p>
+          }
+          @if (nameError(); as error) {
+            <p class="form-error" role="alert">{{ error }}</p>
+          }
+          @if (nameSaved()) {
+            <p class="success-message" role="status">Name updated.</p>
+          }
+          <button type="submit" class="primary-button" [disabled]="savingName()">
+            {{ savingName() ? 'Saving…' : 'Save name' }}
+          </button>
+        </form>
+
+        <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" novalidate>
+          <h3>Change password</h3>
+          <label for="current-password">Current password</label>
+          <input
+            id="current-password"
+            type="password"
+            formControlName="currentPassword"
+            autocomplete="current-password"
+          />
+          @if (
+            passwordForm.controls.currentPassword.touched &&
+            passwordForm.controls.currentPassword.invalid
+          ) {
+            <p class="field-error">Enter your current password.</p>
+          }
+
+          <label for="new-password">New password</label>
+          <input
+            id="new-password"
+            type="password"
+            formControlName="newPassword"
+            autocomplete="new-password"
+          />
+          @if (
+            passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.invalid
+          ) {
+            <p class="field-error">New password must be between 8 and 72 characters.</p>
+          }
+          @if (passwordError(); as error) {
+            <p class="form-error" role="alert">{{ error }}</p>
+          }
+          @if (passwordSaved()) {
+            <p class="success-message" role="status">Password changed.</p>
+          }
+          <button type="submit" class="primary-button" [disabled]="savingPassword()">
+            {{ savingPassword() ? 'Updating…' : 'Update password' }}
+          </button>
+        </form>
+      </section>
+    }
+
+    <section class="projects-section" aria-labelledby="projects-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Your work</p>
+          <h2 id="projects-heading">Projects and assigned issues</h2>
+        </div>
+      </div>
+
+      @if (assignments().length === 0) {
+        <p class="page-message">You are not a member of any projects yet.</p>
+      } @else {
+        <div class="project-list">
+          @for (assignment of assignments(); track assignment.project.id) {
+            <article class="project-card">
+              <header class="project-heading">
+                <div>
+                  <h3>{{ assignment.project.name }}</h3>
+                  <p>{{ assignment.project.key }} <span>·</span> {{ assignment.project.role }}</p>
+                </div>
+                <span class="issue-count">
+                  {{ assignment.issues.length }}
+                  {{ assignment.issues.length === 1 ? 'issue' : 'issues' }}
+                </span>
+              </header>
+
+              @if (assignment.issues.length === 0) {
+                <p class="empty-issues">No issues assigned to you in this project.</p>
+              } @else {
+                <ul class="issue-list">
+                  @for (issue of assignment.issues; track issue.id) {
+                    <li>
+                      <a [routerLink]="['/projects', assignment.project.id, 'issues', issue.key]">
+                        <span class="issue-key">{{ issue.key }}</span>
+                        <span class="issue-title">{{ issue.title }}</span>
+                        <span class="issue-meta">
+                          <span class="issue-type">
+                            @switch (issue.type) {
+                              @case ('story') {
+                                <span class="type-icon feature-icon" aria-hidden="true">
+                                  <svg viewBox="0 0 20 20">
+                                    <path
+                                      d="m10 2 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.2l5-.7L10 2Z"
+                                    />
+                                  </svg>
+                                </span>
+                              }
+                              @case ('bug') {
+                                <span class="type-icon bug-icon" aria-hidden="true">
+                                  <svg viewBox="0 0 20 20">
+                                    <circle cx="10" cy="10" r="7" />
+                                    <path d="M10 6v5m0 3h.01" />
+                                  </svg>
+                                </span>
+                              }
+                              @default {
+                                <span class="type-icon task-icon" aria-hidden="true">
+                                  <svg viewBox="0 0 20 20">
+                                    <path d="m4 10 4 4 8-8" />
+                                  </svg>
+                                </span>
+                              }
+                            }
+                            {{ issue.type }}
+                          </span>
+                          <span class="issue-status">{{ statusLabel(issue.status) }}</span>
+                        </span>
+                      </a>
+                    </li>
+                  }
+                </ul>
+              }
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>

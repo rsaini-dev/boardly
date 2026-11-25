@@ -1,0 +1,469 @@
+.profile-page {
+  display: grid;
+  max-width: 62rem;
+  gap: 1.25rem;
+  margin: 0 auto;
+}
+
+.page-heading,
+.section-heading,
+.project-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.page-heading h1,
+.section-heading h2,
+.project-heading h3,
+.profile-copy h2 {
+  margin: 0;
+}
+
+.eyebrow {
+  margin: 0 0 0.3rem;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.back-link,
+.text-button {
+  color: #2563eb;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.text-button {
+  padding: 0.4rem 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.profile-card,
+.edit-card,
+.project-card,
+.page-message {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.85rem;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(15 23 42 / 5%);
+}
+
+.profile-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.4rem;
+}
+
+.avatar {
+  display: grid;
+  width: 5rem;
+  height: 5rem;
+  place-items: center;
+  border: 3px solid #bfdbfe;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #1e3a8a;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.profile-copy {
+  min-width: 0;
+}
+
+.profile-copy h2 {
+  overflow-wrap: anywhere;
+  font-size: 1.35rem;
+}
+
+.profile-copy > p:not(.eyebrow) {
+  margin: 0.35rem 0;
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+
+.profile-copy small {
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.edit-button {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: #334155;
+  cursor: pointer;
+}
+
+.edit-button svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.edit-button:focus-visible,
+.primary-button:focus-visible,
+.secondary-button:focus-visible,
+.text-button:focus-visible,
+.issue-list a:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.edit-card {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.25rem;
+}
+
+.section-heading > div > p:not(.eyebrow) {
+  margin: 0.35rem 0 0;
+  color: #64748b;
+}
+
+.edit-card form {
+  display: grid;
+  max-width: 34rem;
+  gap: 0.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.edit-card form h3 {
+  margin: 0 0 0.25rem;
+}
+
+.edit-card label {
+  color: #334155;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.edit-card input {
+  min-height: 2.6rem;
+  box-sizing: border-box;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+}
+
+.edit-card input:focus-visible {
+  border-color: #2563eb;
+  outline: 2px solid rgb(37 99 235 / 20%);
+  outline-offset: 1px;
+}
+
+.field-error,
+.form-error {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 0.875rem;
+}
+
+.success-message {
+  margin: 0;
+  color: #15803d;
+  font-size: 0.875rem;
+}
+
+.primary-button,
+.secondary-button {
+  width: fit-content;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.primary-button {
+  background: #2563eb;
+  color: #fff;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.primary-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.secondary-button {
+  background: #e2e8f0;
+  color: #1f2937;
+}
+
+.projects-section {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.project-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.project-card {
+  overflow: hidden;
+}
+
+.project-heading {
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.project-heading h3 {
+  font-size: 1.05rem;
+}
+
+.project-heading p {
+  margin: 0.25rem 0 0;
+  color: #64748b;
+  font-size: 0.85rem;
+  text-transform: capitalize;
+}
+
+.project-heading p span {
+  margin: 0 0.2rem;
+}
+
+.issue-count {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.issue-list {
+  display: grid;
+  margin: 0;
+  padding: 0.45rem;
+  list-style: none;
+}
+
+.issue-list li + li {
+  border-top: 1px solid #f1f5f9;
+}
+
+.issue-list a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem 0.8rem;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.issue-list a:hover {
+  background: #f8fafc;
+}
+
+.issue-key {
+  color: #2563eb;
+  font-family: monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.issue-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.issue-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #64748b;
+  font-size: 0.75rem;
+  text-transform: capitalize;
+}
+
+.issue-type,
+.issue-status {
+  padding: 0.2rem 0.45rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+}
+
+.issue-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  text-transform: uppercase;
+}
+
+.type-icon {
+  display: inline-grid;
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.3rem;
+}
+
+.type-icon svg {
+  width: 0.7rem;
+  height: 0.7rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.feature-icon {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.feature-icon svg path {
+  fill: rgb(5 150 105 / 10%);
+}
+
+.bug-icon {
+  background: #fff1f2;
+  color: #e11d48;
+}
+
+.task-icon {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.empty-issues,
+.page-message {
+  margin: 0;
+  padding: 1rem;
+  color: #64748b;
+}
+
+.error-message {
+  color: #991b1b;
+}
+
+.error-message p {
+  margin: 0 0 0.75rem;
+}
+
+:host-context(html[data-theme='dark']) .profile-card,
+:host-context(html[data-theme='dark']) .edit-card,
+:host-context(html[data-theme='dark']) .project-card,
+:host-context(html[data-theme='dark']) .page-message {
+  border-color: #334155;
+  background: #1f2937;
+  color: #f8fafc;
+}
+
+:host-context(html[data-theme='dark']) .avatar {
+  border-color: #1d4ed8;
+  background: #1e3a8a;
+  color: #dbeafe;
+}
+
+:host-context(html[data-theme='dark']) .profile-copy > p:not(.eyebrow),
+:host-context(html[data-theme='dark']) .profile-copy small,
+:host-context(html[data-theme='dark']) .eyebrow,
+:host-context(html[data-theme='dark']) .project-heading p,
+:host-context(html[data-theme='dark']) .section-heading > div > p:not(.eyebrow),
+:host-context(html[data-theme='dark']) .empty-issues {
+  color: #cbd5e1;
+}
+
+:host-context(html[data-theme='dark']) .edit-button,
+:host-context(html[data-theme='dark']) .edit-card input {
+  border-color: #475569;
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+:host-context(html[data-theme='dark']) .edit-card form,
+:host-context(html[data-theme='dark']) .project-heading,
+:host-context(html[data-theme='dark']) .issue-list li + li {
+  border-color: #334155;
+}
+
+:host-context(html[data-theme='dark']) .edit-card label {
+  color: #e2e8f0;
+}
+
+:host-context(html[data-theme='dark']) .issue-list a:hover {
+  background: #334155;
+}
+
+:host-context(html[data-theme='dark']) .issue-type,
+:host-context(html[data-theme='dark']) .issue-status {
+  background: #334155;
+  color: #e2e8f0;
+}
+
+:host-context(html[data-theme='dark']) .issue-count {
+  background: #1e3a8a;
+  color: #dbeafe;
+}
+
+:host-context(html[data-theme='dark']) .secondary-button {
+  background: #334155;
+  color: #f8fafc;
+}
+
+@media (max-width: 600px) {
+  .page-heading,
+  .project-heading {
+    align-items: flex-start;
+  }
+
+  .profile-card {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .avatar {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+
+  .profile-copy h2 {
+    font-size: 1.1rem;
+  }
+
+  .issue-list a {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .issue-meta {
+    grid-column: 2;
+  }
+}

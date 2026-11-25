@@ -13,7 +13,7 @@
     </button>
     @if (menuOpen()) {
       <div class="menu-panel">
-        <div class="menu-profile">
+        <a class="menu-action menu-profile" routerLink="/profile" (click)="menuOpen.set(false)">
           <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path
               d="M12 12a4.25 4.25 0 1 0 0-8.5 4.25 4.25 0 0 0 0 8.5Zm0 2c-4.1 0-7.5 2.1-7.5 4.7V21h15v-2.3c0-2.6-3.4-4.7-7.5-4.7Z"
@@ -22,12 +22,8 @@
           <span class="profile-copy">
             <strong>Profile</strong>
           </span>
-        </div>
-        <a
-          class="menu-action"
-          routerLink="/manage-members"
-          (click)="menuOpen.set(false)"
-        >
+        </a>
+        <a class="menu-action" routerLink="/manage-members" (click)="menuOpen.set(false)">
           <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path
               d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-3.3 0-7 1.7-7 4v3h14v-3c0-2.3-3.7-4-7-4Zm9-2a4 4 0 0 0 0-8 4 4 0 0 0-1.4.25 6 6 0 0 1 0 7.5c.45.16.92.25 1.4.25Zm0 2c-.33 0-.7.02-1.08.07 1.88 1.05 3.08 2.42 3.08 3.93v3h3v-3c0-2.3-2.5-4-5-4Z"
@@ -35,11 +31,7 @@
           </svg>
           <span>Manage members</span>
         </a>
-        <button
-          type="button"
-          class="menu-action logout-button"
-          (click)="auth.logout()"
-        >
+        <button type="button" class="menu-action logout-button" (click)="auth.logout()">
           <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path
               d="M10 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8v-2h8V5h-8V3Zm1.7 5.3L16.4 13l-4.7 4.7-1.4-1.4 2.3-2.3H4v-2h8.6l-2.3-2.3 1.4-1.4Z"

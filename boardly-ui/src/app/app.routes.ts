@@ -35,9 +35,12 @@ export const routes: Routes = [
       {
         path: 'manage-members',
         loadComponent: () =>
-          import('./core/features/manage-mamber/manage-mamber').then(
-            (m) => m.ManageMamber,
-          ),
+          import('./core/features/manage-mamber/manage-mamber').then((m) => m.ManageMamber),
+      },
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('./core/features/manage-profile/manage-profile').then((m) => m.ManageProfile),
       },
       { path: '', pathMatch: 'full', redirectTo: 'projects' },
 

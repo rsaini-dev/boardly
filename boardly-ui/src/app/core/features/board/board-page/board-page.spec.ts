@@ -101,6 +101,26 @@ describe('BoardPage', () => {
     );
   });
 
+  it('shows the matching icon beside each issue type label', () => {
+    component.issues.set([
+      { ...createIssue(1), type: 'task' },
+      { ...createIssue(2), type: 'bug' },
+      { ...createIssue(3), type: 'story' },
+    ]);
+    fixture.detectChanges();
+
+    for (const type of ['task', 'bug', 'story']) {
+      const chip: HTMLElement =
+        fixture.nativeElement.querySelector(`.chip.type-${type}`);
+      expect(chip.querySelector('.type-icon svg')).not.toBeNull();
+      expect(chip.textContent?.trim()).toContain(type.toUpperCase());
+    }
+
+    expect(
+      fixture.nativeElement.querySelector('.chip.type-story .feature-icon'),
+    ).not.toBeNull();
+  });
+
   it('filters assigned issues by multiple selected members and clears when all are deselected', () => {
     const aliceIssue = { ...createIssue(1), assigneeId: 'alice-id' };
     const bobIssue = { ...createIssue(2), assigneeId: 'bob-id' };
@@ -169,6 +189,37 @@ describe('BoardPage', () => {
 
     component.toggleUnassignedFilter();
     expect(component.filteredIssues()).toEqual([aliceIssue]);
+  });
+
+  it('debounces board search and matches issue titles and keys', async () => {
+    const reportIssue = {
+      ...createIssue(1),
+      title: 'Create reporting feature',
+    };
+    const bugIssue = {
+      ...createIssue(2),
+      key: 'BRD-20',
+      title: 'Fix dashboard bug',
+    };
+    component.issues.set([reportIssue, bugIssue]);
+    fixture.detectChanges();
+
+    const search: HTMLInputElement =
+      fixture.nativeElement.querySelector('.board-search input');
+    search.value = 'REPORT';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(component.filteredIssues()).toEqual([reportIssue, bugIssue]);
+    await new Promise((resolve) => setTimeout(resolve, 275));
+    fixture.detectChanges();
+    expect(component.filteredIssues()).toEqual([reportIssue]);
+
+    search.value = 'BRD-20';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 275));
+    fixture.detectChanges();
+    expect(component.filteredIssues()).toEqual([bugIssue]);
   });
 
   it('shows seven member avatars and lists every member in More', () => {

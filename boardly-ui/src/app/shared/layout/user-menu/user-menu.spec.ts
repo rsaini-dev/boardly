@@ -1,5 +1,6 @@
 import { WritableSignal, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { AuthUser } from '../../../core/auth.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserMenu } from './user-menu';
@@ -17,6 +18,7 @@ describe('UserMenu', () => {
     await TestBed.configureTestingModule({
       imports: [UserMenu],
       providers: [
+        provideRouter([]),
         {
           provide: AuthService,
           useValue: { isLoggedIn, user, logout: () => undefined },
@@ -71,5 +73,19 @@ describe('UserMenu', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.menu-panel')).not.toBeNull();
+  });
+
+  it('shows a Manage members item with a people icon instead of Theme', () => {
+    const avatar: HTMLButtonElement =
+      fixture.nativeElement.querySelector('.profile-button');
+    avatar.click();
+    fixture.detectChanges();
+
+    const menuAction: HTMLAnchorElement =
+      fixture.nativeElement.querySelector('.menu-action');
+    expect(menuAction.textContent).toContain('Manage members');
+    expect(menuAction.querySelector('svg')).not.toBeNull();
+    expect(menuAction.getAttribute('href')).toBe('/manage-members');
+    expect(menuAction.textContent).not.toContain('Theme');
   });
 });

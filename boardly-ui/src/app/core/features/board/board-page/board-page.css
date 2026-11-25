@@ -103,10 +103,45 @@
   gap: 0.25rem;
 }
 .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   font-size: 0.7rem;
   padding: 0.1rem 0.4rem;
   border-radius: 999px;
   background: #e5e7eb;
+}
+.type-icon {
+  display: inline-grid;
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.3rem;
+}
+.type-icon svg {
+  width: 0.7rem;
+  height: 0.7rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.feature-icon {
+  background: #ecfdf5;
+  color: #059669;
+}
+.feature-icon svg path {
+  fill: rgb(5 150 105 / 10%);
+}
+.bug-icon {
+  background: #fff1f2;
+  color: #e11d48;
+}
+.task-icon {
+  background: #eff6ff;
+  color: #2563eb;
 }
 .chip.priority-critical {
   background: #fee2e2;

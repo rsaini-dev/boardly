@@ -32,6 +32,13 @@ export const routes: Routes = [
             (m) => m.ProjectsPage,
           ),
       },
+      {
+        path: 'manage-members',
+        loadComponent: () =>
+          import('./core/features/manage-mamber/manage-mamber').then(
+            (m) => m.ManageMamber,
+          ),
+      },
       { path: '', pathMatch: 'full', redirectTo: 'projects' },
 
       {

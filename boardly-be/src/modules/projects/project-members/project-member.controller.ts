@@ -59,6 +59,7 @@ export class ProjectMembersController {
 
   // to get the project status 
   @Get('summary')
+  @Roles(ProjectRole.ADMIN)
   summary(@ProjectMembership() membership: ProjectMember){
     return this.membersService.summary(membership.projectId)
   }

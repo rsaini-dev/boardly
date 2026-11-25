@@ -1,0 +1,218 @@
+<div class="management-page">
+  <div class="page-actions">
+    <button
+      type="button"
+      class="back-button"
+      aria-label="Go back"
+      title="Go back"
+      (click)="goBack()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M19 12H5m7 7-7-7 7-7" />
+      </svg>
+    </button>
+  </div>
+
+  @switch (pageState()) {
+    @case ('loading-projects') {
+      <p class="management-status" aria-live="polite">Loading your projects…</p>
+    }
+    @case ('loading-project') {
+      <p class="management-status" aria-live="polite">Loading project members…</p>
+    }
+    @case ('error') {
+      <section class="management-message error-box" role="alert">
+        <p>{{ pageError() }}</p>
+        <button type="button" (click)="retry()">Try again</button>
+      </section>
+    }
+    @case ('no-admin-projects') {
+      <section class="management-message">
+        <h1>Manage members</h1>
+        <p>You need to be an admin of a project to manage its members.</p>
+        <a routerLink="/projects">Back to projects</a>
+      </section>
+    }
+    @case ('ready') {
+      @if (project(); as currentProject) {
+        <header class="management-header">
+          <div>
+            <p class="eyebrow">Project members</p>
+            <h1>{{ currentProject.name }}</h1>
+            <span class="project-key">{{ currentProject.key }}</span>
+          </div>
+          @if (adminProjects().length > 1) {
+            <label class="project-selector">
+              <span>Project</span>
+              <select
+                [value]="selectedProjectId()"
+                (change)="onProjectChange($event)"
+              >
+                @for (adminProject of adminProjects(); track adminProject.id) {
+                  <option [value]="adminProject.id">
+                    {{ adminProject.name }} ({{ adminProject.key }})
+                  </option>
+                }
+              </select>
+            </label>
+          }
+        </header>
+
+        @if (operationError(); as message) {
+          <p class="operation-error" role="alert">{{ message }}</p>
+        }
+
+        @if (summary(); as stats) {
+          <section class="overview-grid" aria-label="Project overview">
+            <article class="overview-card">
+              <span>Total users</span>
+              <strong>{{ stats.total }}</strong>
+            </article>
+            <article class="overview-card">
+              <span>Total issues</span>
+              <strong>{{ stats.issues.total }}</strong>
+            </article>
+          </section>
+
+          <section class="charts-grid" aria-label="Project statistics">
+            <article class="chart-card">
+              <div class="section-heading">
+                <div>
+                  <h2>Users by role</h2>
+                  <p>Project membership breakdown</p>
+                </div>
+                <strong>{{ stats.total }}</strong>
+              </div>
+              <div
+                class="chart-bar"
+                role="img"
+                aria-label="Distribution of project members by role"
+              >
+                @for (segment of roleSegments(); track segment.key) {
+                  <span
+                    [class]="'chart-segment role-' + segment.key"
+                    [style.width.%]="percentage(segment.count, stats.total)"
+                  ></span>
+                }
+              </div>
+              <ul class="chart-legend">
+                @for (segment of roleSegments(); track segment.key) {
+                  <li>
+                    <span [class]="'legend-marker role-' + segment.key"></span>
+                    <span>{{ segment.label }}</span>
+                    <strong>{{ segment.count }}</strong>
+                  </li>
+                }
+              </ul>
+            </article>
+
+            <article class="chart-card">
+              <div class="section-heading">
+                <div>
+                  <h2>Issues by type</h2>
+                  <p>Project issue breakdown</p>
+                </div>
+                <strong>{{ stats.issues.total }}</strong>
+              </div>
+              <div
+                class="chart-bar"
+                role="img"
+                aria-label="Distribution of project issues by type"
+              >
+                @for (segment of issueTypeSegments(); track segment.key) {
+                  <span
+                    [class]="'chart-segment issue-' + segment.key"
+                    [style.width.%]="percentage(segment.count, stats.issues.total)"
+                  ></span>
+                }
+              </div>
+              <ul class="chart-legend">
+                @for (segment of issueTypeSegments(); track segment.key) {
+                  <li>
+                    <span [class]="'legend-marker issue-' + segment.key"></span>
+                    <span>{{ segment.label }}</span>
+                    <strong>{{ segment.count }}</strong>
+                  </li>
+                }
+              </ul>
+            </article>
+          </section>
+        }
+
+        <section class="members-section" aria-labelledby="members-heading">
+          <div class="section-heading members-heading">
+            <div>
+              <h2 id="members-heading">Members</h2>
+              <p>{{ members().length }} project members</p>
+            </div>
+          </div>
+
+          @if (members().length === 0) {
+            <p class="empty-members">This project has no members.</p>
+          } @else {
+            <div class="member-grid">
+              @for (member of members(); track member.userId) {
+                <article class="member-card">
+                  <div class="member-card-heading">
+                    <span class="member-avatar" aria-hidden="true">
+                      {{ memberInitials(member.name) }}
+                    </span>
+                    <div class="member-identity">
+                      <h3>{{ member.name }}</h3>
+                      @if (isProjectOwner(member)) {
+                        <span class="owner-note">Project owner</span>
+                      }
+                      <p>{{ member.email }}</p>
+                    </div>
+                  </div>
+
+                  <p class="assigned-issues">
+                    <strong>{{ assignedIssueCount(member.userId) }}</strong>
+                    issues assigned
+                  </p>
+
+                  <div class="member-actions">
+                    <label class="visually-hidden" [for]="'role-' + member.userId">
+                      Role for {{ member.name }}
+                    </label>
+                    <select
+                      [id]="'role-' + member.userId"
+                      [value]="member.role"
+                      [disabled]="!canChangeRole(member) || updatingMemberIds().has(member.userId) || removingMemberIds().has(member.userId)"
+                      [title]="isProjectOwner(member) ? 'The project owner role cannot be changed' : member.userId === currentUserId() ? 'Your role cannot be changed here' : 'Change member role'"
+                      (change)="changeMemberRole(member, $event)"
+                    >
+                      @for (role of roles; track role.value) {
+                        <option
+                          [value]="role.value"
+                          [selected]="member.role === role.value"
+                        >
+                          {{ role.label }}
+                        </option>
+                      }
+                    </select>
+                    <button
+                      type="button"
+                      class="remove-member-button"
+                      [disabled]="isProjectOwner(member) || removingMemberIds().has(member.userId) || updatingMemberIds().has(member.userId)"
+                      [title]="isProjectOwner(member) ? 'The project owner cannot be removed' : 'Remove ' + member.name"
+                      [attr.aria-label]="'Remove ' + member.name + ' from project'"
+                      (click)="removeMember(member)"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" />
+                      </svg>
+                    </button>
+                  </div>
+                  @if (!isProjectOwner(member) && member.userId === currentUserId()) {
+                    <span class="owner-note">Your role cannot be changed here</span>
+                  }
+                </article>
+              }
+            </div>
+          }
+        </section>
+      }
+    }
+  }
+</div>

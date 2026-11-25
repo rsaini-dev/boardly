@@ -6,11 +6,13 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 
 const THEME_KEY = 'boardly_theme';
 
 @Component({
+  imports: [RouterLink],
   selector: 'app-user-menu',
   templateUrl: './user-menu.html',
   styleUrl: './user-menu.css',

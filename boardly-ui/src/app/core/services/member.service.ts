@@ -11,15 +11,15 @@ export class MemberService {
   private readonly baseUrl = `${environment.apiUrl}/projects`;
 
   list(projectId: string): Observable<ProjectMember[]> {
-    return this.http.get<ProjectMember[]>(
-      `${this.baseUrl}/${projectId}/members`,
-    );
+    return this.http.get<ProjectMember[]>(`${this.baseUrl}/${projectId}/members`);
   }
 
   summary(projectId: string): Observable<ProjectMemberSummary> {
-    return this.http.get<ProjectMemberSummary>(
-      `${this.baseUrl}/${projectId}/members/summary`,
-    );
+    return this.http.get<ProjectMemberSummary>(`${this.baseUrl}/${projectId}/members/summary`);
+  }
+
+  add(projectId: string, body: { email: string; role: ProjectRole }): Observable<ProjectMember> {
+    return this.http.post<ProjectMember>(`${this.baseUrl}/${projectId}/members`, body);
   }
 
   updateRole(
@@ -34,8 +34,6 @@ export class MemberService {
   }
 
   remove(projectId: string, userId: string): Observable<void> {
-    return this.http.delete<void>(
-      `${this.baseUrl}/${projectId}/members/${userId}`,
-    );
+    return this.http.delete<void>(`${this.baseUrl}/${projectId}/members/${userId}`);
   }
 }

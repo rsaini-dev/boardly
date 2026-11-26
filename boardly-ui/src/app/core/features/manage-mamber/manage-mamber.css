@@ -249,6 +249,108 @@
   margin-bottom: 0.85rem;
 }
 
+.add-member-button,
+.add-member-submit {
+  display: inline-flex;
+  min-height: 2.4rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.add-member-button:hover,
+.add-member-submit:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.add-member-button svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.add-member-button:focus-visible,
+.add-member-submit:focus-visible,
+.cancel-add-member:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.add-member-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  width: min(40vw, 32rem);
+  max-width: 40%;
+  box-sizing: border-box;
+  margin: 0 0 0.85rem;
+  padding: 0.9rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.7rem;
+  background: #fff;
+}
+
+.add-member-form h3 {
+  margin: 0 0 0.35rem;
+  color: #0f172a;
+  font-size: 1rem;
+}
+
+.add-member-form label {
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.add-member-form input,
+.add-member-form select {
+  min-width: 0;
+  min-height: 2.4rem;
+  box-sizing: border-box;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.45rem;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+}
+
+.add-member-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.3rem;
+}
+
+.cancel-add-member {
+  min-height: 2.4rem;
+  padding: 0 0.65rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.45rem;
+  background: #fff;
+  color: #334155;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.add-member-submit:disabled,
+.cancel-add-member:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
 .member-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
@@ -410,13 +512,35 @@
 :host-context(html[data-theme='dark']) .project-selector select,
 :host-context(html[data-theme='dark']) .member-actions select,
 :host-context(html[data-theme='dark']) .remove-member-button,
-:host-context(html[data-theme='dark']) .back-button {
+:host-context(html[data-theme='dark']) .back-button,
+:host-context(html[data-theme='dark']) .add-member-form {
   border-color: #475569;
   background: #0f172a;
   color: #f8fafc;
 }
 
+:host-context(html[data-theme='dark']) .add-member-form label {
+  color: #cbd5e1;
+}
+
+:host-context(html[data-theme='dark']) .add-member-form h3 {
+  color: #f8fafc;
+}
+
+:host-context(html[data-theme='dark']) .add-member-form input,
+:host-context(html[data-theme='dark']) .add-member-form select,
+:host-context(html[data-theme='dark']) .cancel-add-member {
+  border-color: #475569;
+  background: #1f2937;
+  color: #f8fafc;
+}
+
 @media (max-width: 650px) {
+  .add-member-form {
+    width: 100%;
+    max-width: 100%;
+  }
+
   .management-header {
     align-items: flex-start;
     flex-direction: column;

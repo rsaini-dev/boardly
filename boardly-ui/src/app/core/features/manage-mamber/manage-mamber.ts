@@ -1,5 +1,6 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { Location } from '@angular/common';
+import { MatDialog } from '@angular/material/dialog';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { finalize, forkJoin, Subscription } from 'rxjs';
@@ -9,6 +10,7 @@ import { MemberService } from '../../services/member.service';
 import { ProjectsService } from '../../services/project.service';
 import { ProjectMember, ProjectMemberSummary } from '../../../models/member.model';
 import type { Project, ProjectRole } from '../../../models/project.model';
+import { ConfirmationDialog, ConfirmationDialogData } from './confirmation-dialog';
 
 const PROJECT_ROLES: readonly { value: ProjectRole; label: string }[] = [
   { value: 'admin', label: 'Admin' },
@@ -34,6 +36,7 @@ function isProjectRole(value: string): value is ProjectRole {
 })
 export class ManageMamber implements OnInit {
   private readonly location = inject(Location);
+  private readonly dialog = inject(MatDialog);
   private readonly auth = inject(AuthService);
   private readonly projectsService = inject(ProjectsService);
   private readonly membersService = inject(MemberService);
@@ -45,6 +48,7 @@ export class ManageMamber implements OnInit {
   readonly project = signal<Project | null>(null);
   readonly members = signal<ProjectMember[]>([]);
   readonly summary = signal<ProjectMemberSummary | null>(null);
+  readonly projectDataLoading = signal(false);
   readonly pageState = signal<
     'loading-projects' | 'loading-project' | 'ready' | 'error' | 'no-admin-projects'
   >('loading-projects');
@@ -53,6 +57,10 @@ export class ManageMamber implements OnInit {
   readonly roles = PROJECT_ROLES;
   readonly updatingMemberIds = signal<ReadonlySet<string>>(new Set());
   readonly removingMemberIds = signal<ReadonlySet<string>>(new Set());
+  readonly addMemberOpen = signal(false);
+  readonly addMemberEmail = signal('');
+  readonly addMemberRole = signal<ProjectRole>('member');
+  readonly addingMember = signal(false);
   readonly currentUserId = computed(() => this.auth.user()?.id ?? null);
 
   readonly roleSegments = computed<ChartSegment[]>(() => {
@@ -111,9 +119,7 @@ export class ManageMamber implements OnInit {
   onProjectChange(event: Event): void {
     const target = event.target;
     if (!(target instanceof HTMLSelectElement)) return;
-    const project = this.adminProjects().find(
-      (candidate) => candidate.id === target.value,
-    );
+    const project = this.adminProjects().find((candidate) => candidate.id === target.value);
     if (project) this.loadProject(project.id);
   }
 
@@ -129,32 +135,99 @@ export class ManageMamber implements OnInit {
     this.location.back();
   }
 
+  openAddMember(): void {
+    this.operationError.set(null);
+    this.addMemberEmail.set('');
+    this.addMemberRole.set('member');
+    this.addMemberOpen.set(true);
+  }
+
+  closeAddMember(): void {
+    if (this.addingMember()) return;
+    this.addMemberOpen.set(false);
+  }
+
+  onAddMemberEmailInput(event: Event): void {
+    const target = event.target;
+    if (target instanceof HTMLInputElement) {
+      this.addMemberEmail.set(target.value);
+    }
+  }
+
+  onAddMemberRoleChange(event: Event): void {
+    const target = event.target;
+    if (target instanceof HTMLSelectElement && isProjectRole(target.value)) {
+      this.addMemberRole.set(target.value);
+    }
+  }
+
+  addMember(): void {
+    const project = this.project();
+    const email = this.addMemberEmail().trim();
+    if (!project || this.addingMember() || !email) return;
+
+    this.operationError.set(null);
+    this.addingMember.set(true);
+    this.membersService
+      .add(project.id, { email, role: this.addMemberRole() })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.addingMember.set(false)),
+      )
+      .subscribe({
+        next: (member) => {
+          this.members.update((members) => [...members, member]);
+          this.summary.update((summary) =>
+            summary
+              ? {
+                  ...summary,
+                  total: summary.total + 1,
+                  [member.role]: summary[member.role] + 1,
+                }
+              : summary,
+          );
+          this.addMemberOpen.set(false);
+          this.addMemberEmail.set('');
+        },
+        error: (err: unknown) => this.operationError.set(apiErrorMessage(err)),
+      });
+  }
+
   private loadProject(projectId: string): void {
+    const selectedProject = this.adminProjects().find((candidate) => candidate.id === projectId);
+    if (!selectedProject) return;
+
+    const isInitialLoad = this.pageState() !== 'ready';
     this.projectLoadSubscription?.unsubscribe();
     this.selectedProjectId.set(projectId);
-    this.project.set(null);
+    this.project.set(selectedProject);
     this.members.set([]);
     this.summary.set(null);
+    this.projectDataLoading.set(true);
     this.operationError.set(null);
     this.pageError.set(null);
-    this.pageState.set('loading-project');
+    if (isInitialLoad) this.pageState.set('loading-project');
 
     this.projectLoadSubscription = forkJoin({
-      project: this.projectsService.getProjectIssueById(projectId),
       members: this.membersService.list(projectId),
       summary: this.membersService.summary(projectId),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ project, members, summary }) => {
-          this.project.set(project);
+        next: ({ members, summary }) => {
           this.members.set(members);
           this.summary.set(summary);
+          this.projectDataLoading.set(false);
           this.pageState.set('ready');
         },
         error: (err: unknown) => {
-          this.pageError.set(apiErrorMessage(err));
-          this.pageState.set('error');
+          this.projectDataLoading.set(false);
+          if (isInitialLoad) {
+            this.pageError.set(apiErrorMessage(err));
+            this.pageState.set('error');
+          } else {
+            this.operationError.set(apiErrorMessage(err));
+          }
         },
       });
   }
@@ -172,10 +245,7 @@ export class ManageMamber implements OnInit {
   }
 
   assignedIssueCount(userId: string): number {
-    return (
-      this.summary()?.assignedIssueCounts.find((entry) => entry.userId === userId)
-        ?.count ?? 0
-    );
+    return this.summary()?.assignedIssueCounts.find((entry) => entry.userId === userId)?.count ?? 0;
   }
 
   isProjectOwner(member: ProjectMember): boolean {
@@ -183,10 +253,7 @@ export class ManageMamber implements OnInit {
   }
 
   canChangeRole(member: ProjectMember): boolean {
-    return (
-      !this.isProjectOwner(member) &&
-      member.userId !== this.auth.user()?.id
-    );
+    return !this.isProjectOwner(member) && member.userId !== this.auth.user()?.id;
   }
 
   changeMemberRole(member: ProjectMember, event: Event): void {
@@ -217,9 +284,7 @@ export class ManageMamber implements OnInit {
         next: ({ role }) => {
           this.members.update((members) =>
             members.map((candidate) =>
-              candidate.userId === member.userId
-                ? { ...candidate, role }
-                : candidate,
+              candidate.userId === member.userId ? { ...candidate, role } : candidate,
             ),
           );
           this.summary.update((summary) =>
@@ -236,8 +301,25 @@ export class ManageMamber implements OnInit {
   removeMember(member: ProjectMember): void {
     const project = this.project();
     if (!project || this.isProjectOwner(member)) return;
-    if (!window.confirm(`Remove ${member.name} from ${project.name}?`)) return;
 
+    this.dialog
+      .open<ConfirmationDialog, ConfirmationDialogData, boolean>(ConfirmationDialog, {
+        data: {
+          title: 'Remove project member?',
+          message: `Remove ${member.name} from ${project.name}? They will lose access to the project.`,
+          confirmText: 'Remove member',
+        },
+        role: 'alertdialog',
+        ariaLabel: `Confirm removal of ${member.name}`,
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((confirmed) => {
+        if (confirmed) this.removeMemberFromProject(member, project);
+      });
+  }
+
+  private removeMemberFromProject(member: ProjectMember, project: Project): void {
     this.operationError.set(null);
     this.setBusyMember(this.removingMemberIds, member.userId, true);
     this.membersService

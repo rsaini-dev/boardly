@@ -1,8 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../environments/environment';
 import { ProjectMemberSummary } from '../../models/member.model';
@@ -64,5 +61,22 @@ describe('MemberService', () => {
     );
     expect(removeRequest.request.method).toBe('DELETE');
     removeRequest.flush(null);
+  });
+
+  it('adds a member to the requested project with the selected role', () => {
+    service.add('project-id', { email: 'member@example.com', role: 'member' }).subscribe();
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/projects/project-id/members`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      email: 'member@example.com',
+      role: 'member',
+    });
+    request.flush({
+      userId: 'member-id',
+      name: 'New Member',
+      email: 'member@example.com',
+      role: 'member',
+    });
   });
 });

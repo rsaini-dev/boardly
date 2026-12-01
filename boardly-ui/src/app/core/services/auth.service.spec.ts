@@ -43,6 +43,24 @@ describe('AuthService', () => {
     expect(service.user()).toEqual(user);
   });
 
+  it('restores a session from the refresh cookie when no access token is stored', async () => {
+    const restored = service.restoreSession();
+    const request = httpTesting.expectOne(`${environment.apiUrl}/auth/refresh`);
+
+    expect(request.request.withCredentials).toBe(true);
+    request.flush({
+      user: { id: 'user-id', name: 'Sam Lee', email: 'sam@example.com' },
+      accessToken: 'restored-access-token',
+    });
+
+    await expect(restored).resolves.toEqual({
+      id: 'user-id',
+      name: 'Sam Lee',
+      email: 'sam@example.com',
+    });
+    expect(service.token()).toBe('restored-access-token');
+  });
+
   it('updates the signed-in user name', () => {
     const user: AuthUser = {
       id: 'user-id',

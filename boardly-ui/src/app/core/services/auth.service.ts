@@ -1,7 +1,16 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, catchError, firstValueFrom, map, of, tap } from 'rxjs';
+import {
+  Observable,
+  catchError,
+  finalize,
+  firstValueFrom,
+  map,
+  of,
+  shareReplay,
+  tap,
+} from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthResponse, AuthUser } from '../auth.model';
 
@@ -23,6 +32,7 @@ export class AuthService {
 
   private readonly _token = signal<string | null>(readToken());
   private readonly _user = signal<AuthUser | null>(null);
+  private refreshRequest: Observable<string> | null = null;
 
   readonly token = this._token.asReadonly();
   readonly user = this._user.asReadonly();
@@ -42,9 +52,17 @@ export class AuthService {
     );
   }
 
-  // Runs once at startup: a stored token means "try to restore the session"
+  // The interceptor can renew an expired token using the HttpOnly refresh cookie.
   restoreSession(): Promise<unknown> {
-    if (!this._token()) return Promise.resolve(null);
+    if (!this._token()) {
+      return firstValueFrom(
+        this.refreshAccessToken().pipe(
+          map(() => this._user()),
+          catchError(() => of(null)),
+        ),
+      );
+    }
+
     return firstValueFrom(
       this.getMe().pipe(
         catchError(() => of(null)), // the interceptor already cleared a bad token
@@ -69,8 +87,35 @@ export class AuthService {
   }
 
   logout(): void {
+    this.http
+      .post<void>(`${environment.apiUrl}/auth/logout`, {}, { withCredentials: true })
+      .subscribe({
+        error: (error: unknown) =>
+          console.error('Failed to revoke the refresh session', error),
+      });
     this.clearSession();
     void this.router.navigate(['/login']);
+  }
+
+  refreshAccessToken(): Observable<string> {
+    if (!this.refreshRequest) {
+      this.refreshRequest = this.http
+        .post<AuthResponse>(
+          `${environment.apiUrl}/auth/refresh`,
+          {},
+          { withCredentials: true },
+        )
+        .pipe(
+          tap((res) => this.setSession(res)),
+          map((res) => res.accessToken),
+          finalize(() => {
+            this.refreshRequest = null;
+          }),
+          shareReplay({ bufferSize: 1, refCount: false }),
+        );
+    }
+
+    return this.refreshRequest;
   }
 
   // Called by the interceptor on a 401 from a protected endpoint

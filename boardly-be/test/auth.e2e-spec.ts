@@ -35,5 +35,36 @@ describe('Auth (e2e)', () => {
       expect(res.body.accessToken).toEqual(expect.any(String));
       expect(Object.keys(res.body.user).sort()).toEqual(['email', 'id', 'name']);
     });
+
+    it('rotates the HttpOnly refresh cookie and rejects its previous value', async () => {
+      const agent = request.agent(app.getHttpServer());
+      const registered = await agent
+        .post('/api/auth/register')
+        .send(validUser)
+        .expect(201);
+      const setCookies = registered.headers['set-cookie'];
+      const refreshCookie = (Array.isArray(setCookies)
+        ? setCookies
+        : setCookies
+          ? [setCookies]
+          : []
+      ).find((cookie) => cookie.startsWith('boardly_refresh_token='));
+
+      expect(refreshCookie).toContain('HttpOnly');
+      expect(registered.body.refreshToken).toBeUndefined();
+      if (!refreshCookie) {
+        throw new Error('Register response did not set a refresh cookie');
+      }
+
+      const oldCookie = refreshCookie.split(';')[0];
+      const refreshed = await agent.post('/api/auth/refresh').expect(200);
+      expect(refreshed.body.accessToken).toEqual(expect.any(String));
+      expect(refreshed.body.refreshToken).toBeUndefined();
+
+      await http()
+        .post('/api/auth/refresh')
+        .set('Cookie', oldCookie)
+        .expect(401);
+    });
   });
 });

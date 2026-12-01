@@ -6,12 +6,12 @@ A project management and issue tracking app (Kanban board, backlog, comments, ac
 
 - **Backend:** NestJS, TypeScript, TypeORM, PostgreSQL
 - **Frontend:** Angular
-- **Auth:** JWT access and refresh tokens
+- **Auth:** 15-minute JWT access tokens with rotating, HttpOnly refresh cookies (7-day rolling sessions)
 - **Tooling:** Docker, Jest, GitHub Actions
 
 ## Features
 
-- [x] Register and login with bcrypt and JWT access tokens
+- [x] Register and login with bcrypt, automatic access-token renewal, and refresh-session logout
 - [x] Global auth guard with `@Public()` opt-out
 - [x] Projects with role-based members (admin, member, viewer)
 - [x] Project-level access control (guard plus `@Roles()`)

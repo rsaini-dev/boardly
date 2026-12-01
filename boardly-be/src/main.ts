@@ -9,7 +9,7 @@ async function bootstrap() {
   const config = app.get(ConfigService);
 
   configureApp(app);
-  app.enableCors({ origin: 'http://localhost:4200' });
+  app.enableCors({ origin: 'http://localhost:4200', credentials: true });
 
   // Docs are for development. Don't publish them on a production server.
   if (config.get<string>('NODE_ENV') !== 'production') {
